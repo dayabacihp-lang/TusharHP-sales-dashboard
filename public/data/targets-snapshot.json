@@ -1,0 +1,216 @@
+{
+  "generatedAt": "2026-12-21T12:16:01.818Z",
+  "sourceFile": "Target_Setup.xlsx",
+  "sheetName": "Targets",
+  "isScaffoldedBaseline": false,
+  "note": "Loaded from Target_Setup.xlsx (\"Targets\" sheet).",
+  "targets": [
+    {
+      "month": "2026-12",
+      "partyName": "ALL",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 146900,
+      "targetNsi": 29600000,
+      "targetTp": 31800000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "Shwapno",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 87810,
+      "targetNsi": 16210000,
+      "targetTp": 17200000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "RFL Best Buy",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 7670,
+      "targetNsi": 2970000,
+      "targetTp": 3350000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "CSD",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 10820,
+      "targetNsi": 2840000,
+      "targetTp": 3130000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "Agora",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 7950,
+      "targetNsi": 1280000,
+      "targetTp": 1370000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "Meena Bazar",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 7220,
+      "targetNsi": 1170000,
+      "targetTp": 1240000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "Daily Shopping",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 4190,
+      "targetNsi": 1000000,
+      "targetTp": 1090000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "Unimart",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 4330,
+      "targetNsi": 870000,
+      "targetTp": 930000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "Apon Family Mart",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 2750,
+      "targetNsi": 560000,
+      "targetTp": 590000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "Prince Bazar",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 2670,
+      "targetNsi": 500000,
+      "targetTp": 530000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "Nadia Pharma",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 1130,
+      "targetNsi": 280000,
+      "targetTp": 300000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "Alfamart",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 670,
+      "targetNsi": 270000,
+      "targetTp": 310000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "Grosio Super Shop",
+      "brand": "ALL",
+      "sku": "ALL",
+      "targetQty": 1300,
+      "targetNsi": 200000,
+      "targetTp": 200000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "ALL",
+      "brand": "Freedom Wings",
+      "sku": "ALL",
+      "targetQty": 118980,
+      "targetNsi": 19200000,
+      "targetTp": 19880000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "ALL",
+      "brand": "Twinkle Pant Diaper",
+      "sku": "ALL",
+      "targetQty": 12140,
+      "targetNsi": 7700000,
+      "targetTp": 8850000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "ALL",
+      "brand": "Twinkle Belt Diaper",
+      "sku": "ALL",
+      "targetQty": 2160,
+      "targetNsi": 1460000,
+      "targetTp": 1680000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "ALL",
+      "brand": "Twinkle Baby Wipes Pouch",
+      "sku": "ALL",
+      "targetQty": 2190,
+      "targetNsi": 350000,
+      "targetTp": 400000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "ALL",
+      "brand": "Freedom Belt Panty",
+      "sku": "ALL",
+      "targetQty": 3460,
+      "targetNsi": 290000,
+      "targetTp": 300000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "ALL",
+      "brand": "Twinkle Baby Wipes Jar",
+      "sku": "ALL",
+      "targetQty": 1210,
+      "targetNsi": 160000,
+      "targetTp": 180000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "ALL",
+      "brand": "Savlon Respect Adult Diaper",
+      "sku": "ALL",
+      "targetQty": 240,
+      "targetNsi": 130000,
+      "targetTp": 150000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "ALL",
+      "brand": "Twinkle Baby Soap",
+      "sku": "ALL",
+      "targetQty": 1250,
+      "targetNsi": 80000,
+      "targetTp": 90000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "ALL",
+      "brand": "Freedom Hair Removal Cream",
+      "sku": "ALL",
+      "targetQty": 710,
+      "targetNsi": 50000,
+      "targetTp": 60000
+    },
+    {
+      "month": "2026-12",
+      "partyName": "ALL",
+      "brand": "Freedom Popular",
+      "sku": "ALL",
+      "targetQty": 1370,
+      "targetNsi": 50000,
+      "targetTp": 50000
+    }
+  ]
+}

@@ -1,0 +1,685 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import XLSX from 'xlsx';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const DATA_DIR = path.join(ROOT, 'public', 'data');
+const SRC = process.env.DASHBOARD_SRC || ROOT;
+const TILL_DATE_PATH = path.join(SRC, 'Till Date.xlsx');
+const TARGET_SETUP_PATH = path.join(SRC, 'Target_Setup.xlsx');
+const HISTORY_ROOT = path.join(SRC, "Sales Data_July'2025 to Nov'2026");
+const PARTY_MAP_PATH = path.join(ROOT, 'src', 'lib', 'partyMap.json');
+
+const partyMapConfig = JSON.parse(fs.readFileSync(PARTY_MAP_PATH, 'utf8'));
+
+function normalizeHeaderKey(raw) {
+  return String(raw ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, (m) => ` ${m.slice(1, -1)} `)
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, '');
+}
+
+function normalizePartyName(rawName, customerCode = '') {
+  const cleaned = String(rawName ?? '').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return 'Unknown Account';
+  const lower = cleaned.toLowerCase();
+  const codeLower = String(customerCode ?? '').trim().toLowerCase();
+  const strippedCode = lower.replace(/\s*\([a-z0-9]+\)\s*$/i, '').trim();
+  if (partyMapConfig.exactAliases[strippedCode]) return partyMapConfig.exactAliases[strippedCode];
+  if (partyMapConfig.exactAliases[lower]) return partyMapConfig.exactAliases[lower];
+  for (const rule of partyMapConfig.canonicalRules) {
+    for (const pat of rule.patterns) {
+      if (lower.includes(pat) || (codeLower && codeLower === pat)) {
+        return rule.canonical;
+      }
+    }
+  }
+  return cleaned.replace(/\s*\([A-Z0-9]{4,}\)\s*$/i, '').trim() || cleaned;
+}
+
+function normalizeBrandName(raw) {
+  const b = String(raw ?? '').replace(/\s+/g, ' ').trim();
+  return b || 'Unassigned Brand';
+}
+
+function parseNumber(raw) {
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+  if (raw == null) return 0;
+  const cleaned = String(raw).replace(/,/g, '').replace(/\s+/g, '').trim();
+  if (!cleaned || cleaned === '-') return 0;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function excelSerialToIsoDate(serial) {
+  if (!Number.isFinite(serial) || serial < 20000 || serial > 80000) return null;
+  const utcDays = Math.floor(serial - 25569);
+  const d = new Date(utcDays * 86400 * 1000);
+  if (Number.isNaN(d.getTime())) return null;
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseFlexibleDate(raw) {
+  if (raw == null || raw === '') return null;
+  if (typeof raw === 'number') return excelSerialToIsoDate(raw);
+  if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
+    const y = raw.getFullYear();
+    const m = String(raw.getMonth() + 1).padStart(2, '0');
+    const d = String(raw.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  const s = String(raw).trim();
+  if (/^\d{5}(\.\d+)?$/.test(s)) return excelSerialToIsoDate(Number(s));
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) {
+    return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+  }
+  return null;
+}
+
+const MONTH_NAME_MAP = {
+  january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3,
+  april: 4, apr: 4, may: 5, june: 6, jun: 6, july: 7, jul: 7,
+  august: 8, aug: 8, september: 9, sep: 9, sept: 9,
+  october: 10, oct: 10, november: 11, nov: 11, december: 12, dec: 12,
+};
+
+function resolveMonthNumber(raw) {
+  if (typeof raw === 'number' && raw >= 1 && raw <= 12) return Math.round(raw);
+  const s = String(raw ?? '').trim().toLowerCase();
+  if (/^\d{1,2}$/.test(s)) {
+    const n = Number(s);
+    if (n >= 1 && n <= 12) return n;
+  }
+  return MONTH_NAME_MAP[s] ?? null;
+}
+
+function normalizeMonthString(raw) {
+  if (raw == null) return 'ALL';
+  const s = String(raw).trim();
+  if (!s || s.toUpperCase() === 'ALL') return 'ALL';
+  if (/^\d{4}-\d{1,2}$/.test(s)) {
+    const [y, m] = s.split('-');
+    return `${y}-${m.padStart(2, '0')}`;
+  }
+  if (/^\d{5}(\.\d+)?$/.test(s)) {
+    const iso = excelSerialToIsoDate(Number(s));
+    return iso ? iso.slice(0, 7) : s;
+  }
+  const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const mMatch = s.toLowerCase().match(/([a-z]{3,9})[\s\-/]*(\d{2,4})/);
+  if (mMatch) {
+    const idx = monthNames.findIndex((mn) => mMatch[1].startsWith(mn));
+    if (idx >= 0) {
+      let y = mMatch[2];
+      if (y.length === 2) y = `20${y}`;
+      return `${y}-${String(idx + 1).padStart(2, '0')}`;
+    }
+  }
+  return s;
+}
+
+function buildColumnResolver(headers, aliases, source, sheetName, rowCount) {
+  const normToOrig = new Map();
+  for (const h of headers) {
+    const clean = String(h ?? '').trim();
+    if (!clean) continue;
+    const norm = normalizeHeaderKey(clean);
+    if (!normToOrig.has(norm)) normToOrig.set(norm, clean);
+  }
+  const map = {};
+  const used = new Set();
+  for (const [field, candidates] of Object.entries(aliases)) {
+    for (const c of candidates) {
+      const matched = normToOrig.get(normalizeHeaderKey(c));
+      if (matched) {
+        map[field] = matched;
+        used.add(matched);
+        break;
+      }
+    }
+  }
+  const unmapped = headers.map((h) => String(h ?? '').trim()).filter((h) => h && !used.has(h));
+  return {
+    map,
+    diagnostic: {
+      source,
+      sheetName,
+      totalHeaders: headers.filter((h) => String(h ?? '').trim()).length,
+      mapped: { ...map },
+      unmapped,
+      rowCount,
+    },
+  };
+}
+
+const SALES_ALIASES = {
+  invoiceNo: ['invoiceno', 'invoicenumber', 'invno'],
+  invoiceType: ['invoicetype', 'invtype', 'type'],
+  customerCode: ['customercode', 'custcode', 'partycode'],
+  standardizedAccount: ['standardizedaccount', 'stdaccount', 'accountstandardized'],
+  customerName: ['customername', 'customernameraw', 'partyname', 'party', 'masteraccountraw'],
+  brand: ['brandname', 'brand'],
+  category: ['bigcategory', 'category', 'prodcategory'],
+  skuCode: ['productcode', 'skucode', 'itemcode'],
+  skuName: ['productname', 'skuname', 'itemname', 'sku'],
+  packSize: ['packsize', 'pack'],
+  date: ['date', 'invoicedate', 'orderdate'],
+  yearMonth: ['yearmonth', 'ym', 'monthyear'],
+  day: ['days', 'day'],
+  month: ['months', 'month'],
+  year: ['years', 'year'],
+  qty: ['billqty', 'billedqty', 'nsiqty', 'salesqty', 'qty', 'quantity'],
+  bonusQty: ['bonusqty', 'bonus'],
+  nsi: ['nsi', 'nsivaluebdt', 'nsivalue', 'salesnsi'],
+  tp: ['tp', 'netvaluebdt', 'netvalue', 'net', 'tpvalue'],
+};
+
+const UNDELIVERED_ALIASES = {
+  invoiceNo: ['invoiceno', 'invoicenumber', 'invno'],
+  invoiceDate: ['invoicedate', 'date', 'orderdate'],
+  customerCode: ['customercode', 'custcode', 'partycode'],
+  customerName: ['customername', 'partyname', 'party'],
+  skuCode: ['productcode', 'skucode', 'itemcode'],
+  skuName: ['productname', 'skuname', 'itemname', 'sku'],
+  packSize: ['packsize', 'pack'],
+  brand: ['brandname', 'brand'],
+  undeliveredQty: ['undeliveredqty', 'undelqty', 'pendingqty', 'qty'],
+  undeliveredBonusQty: ['undeliveredbonus', 'undeliveredbonusqty', 'bonusqty'],
+  undeliveredNsi: ['nsi', 'undeliverednsi', 'nsivalue', 'nsivaluebdt'],
+  undeliveredNet: ['undeliverednet', 'netvalue', 'tp', 'net'],
+};
+
+const TARGET_ALIASES = {
+  month: ['month', 'yearmonth', 'period'],
+  partyName: ['partyname', 'party', 'customername', 'account', 'standardizedaccount'],
+  brand: ['brand', 'brandname'],
+  sku: ['sku', 'skucode', 'productcode', 'skuname', 'productname'],
+  targetQty: ['targetqty', 'qtytarget', 'targetquantity'],
+  targetNsi: ['targetnsi', 'nsitarget', 'targetvalue'],
+  targetTp: ['targettp', 'tptarget', 'targetnet'],
+};
+
+function readWorkbookSafe(filePath) {
+  // Read into buffer with ReadStream to gracefully tolerate Excel locks
+  const buf = fs.readFileSync(filePath);
+  return XLSX.read(buf, { type: 'buffer' });
+}
+
+function getSheetData(ws) {
+  const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+  const headerMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  const headers = (headerMatrix[0] ?? []).map((h) => String(h ?? '').trim());
+  return { headers, rows };
+}
+
+function findSheet(wb, candidates) {
+  const normCands = candidates.map(normalizeHeaderKey);
+  for (const name of wb.SheetNames) {
+    if (normCands.includes(normalizeHeaderKey(name))) return name;
+  }
+  for (const name of wb.SheetNames) {
+    const n = normalizeHeaderKey(name);
+    if (normCands.some((c) => n.includes(c) || c.includes(n))) return name;
+  }
+  return null;
+}
+
+function getFyLabel(yearMonth) {
+  const y = Number(yearMonth.slice(0, 4));
+  const m = Number(yearMonth.slice(5, 7));
+  return m >= 7 ? `FY ${y}-${String(y + 1).slice(2)}` : `FY ${y - 1}-${String(y).slice(2)}`;
+}
+
+function walkXlsxFiles(dir) {
+  const out = [];
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith('~$')) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkXlsxFiles(full));
+    else if (entry.name.toLowerCase().endsWith('.xlsx')) out.push(full);
+  }
+  return out.sort();
+}
+
+function round2(n) {
+  return Math.round(n * 100) / 100;
+}
+
+function processMtd() {
+  console.log('Reading Till Date.xlsx...');
+  const wb = readWorkbookSafe(TILL_DATE_PATH);
+  const diagnostics = [];
+  const sales = [];
+  const undelivered = [];
+
+  const salesSheetName = findSheet(wb, ['Sales Till Date', 'Sales']);
+  if (salesSheetName) {
+    const { headers, rows } = getSheetData(wb.Sheets[salesSheetName]);
+    const { map, diagnostic } = buildColumnResolver(headers, SALES_ALIASES, 'Till Date.xlsx', salesSheetName, rows.length);
+    diagnostics.push(diagnostic);
+
+    for (const r of rows) {
+      let isoDate = map.date ? parseFlexibleDate(r[map.date]) : null;
+      if (!isoDate && map.year && map.month && map.day) {
+        const y = parseNumber(r[map.year]);
+        const m = resolveMonthNumber(r[map.month]);
+        const d = parseNumber(r[map.day]);
+        if (y >= 2000 && m && d >= 1 && d <= 31) {
+          isoDate = `${y}-${String(m).padStart(2, '0')}-${String(Math.round(d)).padStart(2, '0')}`;
+        }
+      }
+      if (!isoDate) continue;
+
+      const rawParty = String((map.standardizedAccount && r[map.standardizedAccount]) || (map.customerName && r[map.customerName]) || '').trim();
+      const customerCode = String(map.customerCode ? r[map.customerCode] : '').trim();
+      const qty = map.qty ? parseNumber(r[map.qty]) : 0;
+      const bonusQty = map.bonusQty ? parseNumber(r[map.bonusQty]) : 0;
+      const nsi = map.nsi ? parseNumber(r[map.nsi]) : 0;
+      const tp = map.tp ? parseNumber(r[map.tp]) : nsi;
+      if (qty === 0 && bonusQty === 0 && nsi === 0 && tp === 0) continue;
+
+      sales.push({
+        date: isoDate,
+        yearMonth: isoDate.slice(0, 7),
+        day: Number(isoDate.slice(8, 10)),
+        party: normalizePartyName(rawParty, customerCode),
+        rawParty,
+        customerCode,
+        brand: normalizeBrandName(String(map.brand ? r[map.brand] : '')),
+        category: String(map.category ? r[map.category] : '').trim(),
+        skuCode: String(map.skuCode ? r[map.skuCode] : '').trim(),
+        skuName: String(map.skuName ? r[map.skuName] : '').trim(),
+        packSize: String(map.packSize ? r[map.packSize] : '').trim(),
+        invoiceNo: String(map.invoiceNo ? r[map.invoiceNo] : '').trim(),
+        invoiceType: String(map.invoiceType ? r[map.invoiceType] : 'Sales').trim() || 'Sales',
+        qty: round2(qty),
+        bonusQty: round2(bonusQty),
+        nsi: round2(nsi),
+        tp: round2(tp),
+      });
+    }
+  }
+
+  const undelSheetName = findSheet(wb, ['Undelivered Till Date', 'Undelivered']);
+  if (undelSheetName) {
+    const { headers, rows } = getSheetData(wb.Sheets[undelSheetName]);
+    const { map, diagnostic } = buildColumnResolver(headers, UNDELIVERED_ALIASES, 'Till Date.xlsx', undelSheetName, rows.length);
+    diagnostics.push(diagnostic);
+
+    for (const r of rows) {
+      const isoDate = map.invoiceDate ? parseFlexibleDate(r[map.invoiceDate]) : null;
+      if (!isoDate) continue;
+      const rawParty = String(map.customerName ? r[map.customerName] : '').trim();
+      const customerCode = String(map.customerCode ? r[map.customerCode] : '').trim();
+      const undeliveredQty = map.undeliveredQty ? parseNumber(r[map.undeliveredQty]) : 0;
+      const undeliveredBonusQty = map.undeliveredBonusQty ? parseNumber(r[map.undeliveredBonusQty]) : 0;
+      const undeliveredNsi = map.undeliveredNsi ? parseNumber(r[map.undeliveredNsi]) : 0;
+      const undeliveredNet = map.undeliveredNet ? parseNumber(r[map.undeliveredNet]) : undeliveredNsi;
+      if (undeliveredQty === 0 && undeliveredBonusQty === 0 && undeliveredNsi === 0 && undeliveredNet === 0) continue;
+
+      undelivered.push({
+        date: isoDate,
+        yearMonth: isoDate.slice(0, 7),
+        day: Number(isoDate.slice(8, 10)),
+        party: normalizePartyName(rawParty, customerCode),
+        rawParty,
+        customerCode,
+        brand: normalizeBrandName(String(map.brand ? r[map.brand] : '')),
+        skuCode: String(map.skuCode ? r[map.skuCode] : '').trim(),
+        skuName: String(map.skuName ? r[map.skuName] : '').trim(),
+        packSize: String(map.packSize ? r[map.packSize] : '').trim(),
+        invoiceNo: String(map.invoiceNo ? r[map.invoiceNo] : '').trim(),
+        undeliveredQty: round2(undeliveredQty),
+        undeliveredBonusQty: round2(undeliveredBonusQty),
+        undeliveredNsi: round2(undeliveredNsi),
+        undeliveredNet: round2(undeliveredNet),
+      });
+    }
+  }
+
+  let asOfDate = '';
+  for (const s of sales) if (s.date > asOfDate) asOfDate = s.date;
+  for (const u of undelivered) if (u.date > asOfDate) asOfDate = u.date;
+
+  const snapshot = {
+    generatedAt: new Date().toISOString(),
+    asOfDate: asOfDate || new Date().toISOString().slice(0, 10),
+    month: (asOfDate || new Date().toISOString()).slice(0, 7),
+    sourceFile: 'Till Date.xlsx',
+    salesCount: sales.length,
+    undeliveredCount: undelivered.length,
+    diagnostics,
+    sales,
+    undelivered,
+  };
+
+  fs.writeFileSync(path.join(DATA_DIR, 'mtd-snapshot.json'), JSON.stringify(snapshot));
+  console.log(`  -> mtd-snapshot.json: ${sales.length} sales rows, ${undelivered.length} undelivered rows, asOf=${snapshot.asOfDate}`);
+  return snapshot;
+}
+
+function processHistory() {
+  console.log("Scanning Sales Data_July'2025 to Nov'2026...");
+  const files = walkXlsxFiles(HISTORY_ROOT);
+  const monthBuckets = new Map();
+  const diagnostics = [];
+  const partySet = new Set();
+  const brandSet = new Set();
+  const skuMap = new Map();
+
+  for (const filePath of files) {
+    const baseName = path.basename(filePath);
+    const wb = readWorkbookSafe(filePath);
+    const sheetName =
+      findSheet(wb, ['Primary Sales Details', 'Master', 'Sales Details', 'Sales']) ?? wb.SheetNames[0];
+    const { headers, rows } = getSheetData(wb.Sheets[sheetName]);
+    const { map, diagnostic } = buildColumnResolver(headers, SALES_ALIASES, baseName, sheetName, rows.length);
+    diagnostics.push(diagnostic);
+
+    for (const r of rows) {
+      const isoDate = map.date ? parseFlexibleDate(r[map.date]) : null;
+      let yearMonth = map.yearMonth ? normalizeMonthString(r[map.yearMonth]) : null;
+      if ((!yearMonth || yearMonth === 'ALL') && isoDate) yearMonth = isoDate.slice(0, 7);
+      if (!yearMonth || !/^\d{4}-\d{2}$/.test(yearMonth)) continue;
+
+      const day = isoDate ? Number(isoDate.slice(8, 10)) : 1;
+      const rawParty = String(
+        (map.standardizedAccount && r[map.standardizedAccount]) ||
+          (map.customerName && r[map.customerName]) ||
+          ''
+      ).trim();
+      const customerCode = String(map.customerCode ? r[map.customerCode] : '').trim();
+      const party = normalizePartyName(rawParty, customerCode);
+      const brand = normalizeBrandName(String(map.brand ? r[map.brand] : ''));
+      const skuCode = String(map.skuCode ? r[map.skuCode] : '').trim() || 'UNKNOWN';
+      const skuName = String(map.skuName ? r[map.skuName] : '').trim() || skuCode;
+      const invType = String(map.invoiceType ? r[map.invoiceType] : 'Sales').trim();
+      const qty = map.qty ? parseNumber(r[map.qty]) : 0;
+      const bonusQty = map.bonusQty ? parseNumber(r[map.bonusQty]) : 0;
+      const nsi = map.nsi ? parseNumber(r[map.nsi]) : 0;
+      const tp = map.tp ? parseNumber(r[map.tp]) : nsi;
+
+      if (!monthBuckets.has(yearMonth)) {
+        monthBuckets.set(yearMonth, {
+          yearMonth,
+          fyLabel: getFyLabel(yearMonth),
+          totalQty: 0,
+          totalBonusQty: 0,
+          totalNsi: 0,
+          totalTp: 0,
+          salesOnlyNsi: 0,
+          creditNoteNsi: 0,
+          dailyMap: new Map(),
+          byParty: {},
+          byBrand: {},
+          bySku: {},
+        });
+      }
+
+      const b = monthBuckets.get(yearMonth);
+      b.totalQty += qty;
+      b.totalBonusQty += bonusQty;
+      b.totalNsi += nsi;
+      b.totalTp += tp;
+      if (invType.toLowerCase().includes('credit') || nsi < 0) b.creditNoteNsi += nsi;
+      else b.salesOnlyNsi += nsi;
+
+      if (!b.dailyMap.has(day)) b.dailyMap.set(day, { dailyNsi: 0, dailyQty: 0 });
+      const dm = b.dailyMap.get(day);
+      dm.dailyNsi += nsi;
+      dm.dailyQty += qty;
+
+      if (!b.byParty[party]) b.byParty[party] = { qty: 0, nsi: 0, tp: 0 };
+      b.byParty[party].qty += qty;
+      b.byParty[party].nsi += nsi;
+      b.byParty[party].tp += tp;
+
+      if (!b.byBrand[brand]) b.byBrand[brand] = { qty: 0, nsi: 0, tp: 0 };
+      b.byBrand[brand].qty += qty;
+      b.byBrand[brand].nsi += nsi;
+      b.byBrand[brand].tp += tp;
+
+      if (!b.bySku[skuCode]) b.bySku[skuCode] = { name: skuName, brand, qty: 0, nsi: 0, tp: 0 };
+      b.bySku[skuCode].qty += qty;
+      b.bySku[skuCode].nsi += nsi;
+      b.bySku[skuCode].tp += tp;
+
+      partySet.add(party);
+      brandSet.add(brand);
+      if (!skuMap.has(skuCode)) skuMap.set(skuCode, { code: skuCode, name: skuName, brand });
+    }
+    console.log(`  parsed ${baseName} (${sheetName}: ${rows.length} rows)`);
+  }
+
+  const months = [...monthBuckets.values()]
+    .sort((a, b) => a.yearMonth.localeCompare(b.yearMonth))
+    .map((b) => {
+      const sortedDays = [...b.dailyMap.entries()].sort((a, c) => a[0] - c[0]);
+      let cumNsi = 0;
+      const dailyCumulative = sortedDays.map(([day, val]) => {
+        cumNsi += val.dailyNsi;
+        return {
+          day,
+          dailyNsi: round2(val.dailyNsi),
+          cumNsi: round2(cumNsi),
+          dailyQty: round2(val.dailyQty),
+        };
+      });
+
+      const roundMap = (m) => {
+        const res = {};
+        for (const [k, v] of Object.entries(m)) {
+          res[k] = { ...v, qty: round2(v.qty), nsi: round2(v.nsi), tp: round2(v.tp) };
+        }
+        return res;
+      };
+
+      return {
+        yearMonth: b.yearMonth,
+        fyLabel: b.fyLabel,
+        totalQty: round2(b.totalQty),
+        totalBonusQty: round2(b.totalBonusQty),
+        totalNsi: round2(b.totalNsi),
+        totalTp: round2(b.totalTp),
+        salesOnlyNsi: round2(b.salesOnlyNsi),
+        creditNoteNsi: round2(b.creditNoteNsi),
+        activeParties: Object.keys(b.byParty).length,
+        activeSkus: Object.keys(b.bySku).length,
+        dailyCumulative,
+        byParty: roundMap(b.byParty),
+        byBrand: roundMap(b.byBrand),
+        bySku: roundMap(b.bySku),
+      };
+    });
+
+  const snapshot = {
+    generatedAt: new Date().toISOString(),
+    monthCount: months.length,
+    startMonth: months[0]?.yearMonth ?? '',
+    endMonth: months[months.length - 1]?.yearMonth ?? '',
+    sourceFiles: files.map((f) => path.basename(f)),
+    diagnostics,
+    months,
+    partyDirectory: [...partySet].sort(),
+    brandDirectory: [...brandSet].sort(),
+    skuDirectory: [...skuMap.values()].sort((a, b) => a.name.localeCompare(b.name)),
+  };
+
+  fs.writeFileSync(path.join(DATA_DIR, 'history-snapshot.json'), JSON.stringify(snapshot));
+  console.log(`  -> history-snapshot.json: ${months.length} months (${snapshot.startMonth} to ${snapshot.endMonth})`);
+  return snapshot;
+}
+
+function buildBaselineTargets(historySnapshot, targetMonth) {
+  const recentMonths = historySnapshot.months.slice(-3);
+  const count = Math.max(1, recentMonths.length);
+  const uplift = 1.05; // +5% baseline growth over recent 3-month average
+
+  const avgTotalNsi = recentMonths.reduce((s, m) => s + m.totalNsi, 0) / count;
+  const avgTotalQty = recentMonths.reduce((s, m) => s + m.totalQty, 0) / count;
+  const avgTotalTp = recentMonths.reduce((s, m) => s + m.totalTp, 0) / count;
+
+  const roundNice = (v, step = 10000) => Math.max(step, Math.round((v * uplift) / step) * step);
+
+  const rows = [
+    {
+      Month: targetMonth,
+      'Party Name': 'ALL',
+      Brand: 'ALL',
+      SKU: 'ALL',
+      Target_QTY: Math.round((avgTotalQty * uplift) / 100) * 100,
+      Target_NSI: roundNice(avgTotalNsi, 100000),
+      Target_TP: roundNice(avgTotalTp, 100000),
+    },
+  ];
+
+  // Top 12 parties by recent 3-month average NSI
+  const partyTotals = {};
+  for (const m of recentMonths) {
+    for (const [p, v] of Object.entries(m.byParty)) {
+      if (!partyTotals[p]) partyTotals[p] = { qty: 0, nsi: 0, tp: 0 };
+      partyTotals[p].qty += v.qty / count;
+      partyTotals[p].nsi += v.nsi / count;
+      partyTotals[p].tp += v.tp / count;
+    }
+  }
+  const topParties = Object.entries(partyTotals)
+    .sort((a, b) => b[1].nsi - a[1].nsi)
+    .slice(0, 12);
+
+  for (const [party, val] of topParties) {
+    rows.push({
+      Month: targetMonth,
+      'Party Name': party,
+      Brand: 'ALL',
+      SKU: 'ALL',
+      Target_QTY: Math.round((val.qty * uplift) / 10) * 10,
+      Target_NSI: roundNice(val.nsi, 10000),
+      Target_TP: roundNice(val.tp, 10000),
+    });
+  }
+
+  // Top 10 brands by recent 3-month average NSI
+  const brandTotals = {};
+  for (const m of recentMonths) {
+    for (const [br, v] of Object.entries(m.byBrand)) {
+      if (!brandTotals[br]) brandTotals[br] = { qty: 0, nsi: 0, tp: 0 };
+      brandTotals[br].qty += v.qty / count;
+      brandTotals[br].nsi += v.nsi / count;
+      brandTotals[br].tp += v.tp / count;
+    }
+  }
+  const topBrands = Object.entries(brandTotals)
+    .sort((a, b) => b[1].nsi - a[1].nsi)
+    .slice(0, 10);
+
+  for (const [brand, val] of topBrands) {
+    if (val.nsi <= 0) continue;
+    rows.push({
+      Month: targetMonth,
+      'Party Name': 'ALL',
+      Brand: brand,
+      SKU: 'ALL',
+      Target_QTY: Math.round((val.qty * uplift) / 10) * 10,
+      Target_NSI: roundNice(val.nsi, 10000),
+      Target_TP: roundNice(val.tp, 10000),
+    });
+  }
+
+  return rows;
+}
+
+function processTargets(historySnapshot, mtdSnapshot) {
+  let shouldScaffold = !fs.existsSync(TARGET_SETUP_PATH);
+  let wb = null;
+  let existingRows = [];
+
+  if (!shouldScaffold) {
+    wb = readWorkbookSafe(TARGET_SETUP_PATH);
+    const targetsSheet = findSheet(wb, ['Targets', 'Target']);
+    if (!targetsSheet) {
+      shouldScaffold = true;
+    } else {
+      const { rows } = getSheetData(wb.Sheets[targetsSheet]);
+      existingRows = rows;
+      if (rows.length === 0) shouldScaffold = true;
+    }
+  }
+
+  let isScaffoldedBaseline = false;
+  let note = 'Loaded from Target_Setup.xlsx ("Targets" sheet).';
+
+  if (shouldScaffold) {
+    console.log('Scaffolding Target_Setup.xlsx (sheet: "Targets") with editable baseline targets...');
+    const sheetRows = buildBaselineTargets(historySnapshot, mtdSnapshot.month);
+    const newWb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(sheetRows, {
+      header: ['Month', 'Party Name', 'Brand', 'SKU', 'Target_QTY', 'Target_NSI', 'Target_TP'],
+    });
+    ws['!cols'] = [
+      { wch: 12 },
+      { wch: 24 },
+      { wch: 26 },
+      { wch: 12 },
+      { wch: 14 },
+      { wch: 16 },
+      { wch: 16 },
+    ];
+    XLSX.utils.book_append_sheet(newWb, ws, 'Targets');
+    XLSX.writeFile(newWb, TARGET_SETUP_PATH);
+    wb = readWorkbookSafe(TARGET_SETUP_PATH);
+    isScaffoldedBaseline = true;
+    note =
+      'Baseline Targets sheet scaffolded automatically from recent 3-month average run rate × 1.05 (+5%). Edit Target_Setup.xlsx directly or upload an updated file in the app.';
+  }
+
+  const sheetName = findSheet(wb, ['Targets', 'Target']) ?? wb.SheetNames[0];
+  const { headers, rows } = getSheetData(wb.Sheets[sheetName]);
+  const { map } = buildColumnResolver(headers, TARGET_ALIASES, 'Target_Setup.xlsx', sheetName, rows.length);
+
+  const targets = [];
+  for (const r of rows) {
+    const month = normalizeMonthString(map.month ? r[map.month] : 'ALL');
+    const rawParty = String(map.partyName ? r[map.partyName] : 'ALL').trim();
+    const partyName = !rawParty || rawParty.toUpperCase() === 'ALL' ? 'ALL' : normalizePartyName(rawParty);
+    const rawBrand = String(map.brand ? r[map.brand] : 'ALL').trim();
+    const brand = !rawBrand || rawBrand.toUpperCase() === 'ALL' ? 'ALL' : normalizeBrandName(rawBrand);
+    const rawSku = String(map.sku ? r[map.sku] : 'ALL').trim();
+    const sku = !rawSku || rawSku.toUpperCase() === 'ALL' ? 'ALL' : rawSku;
+    const targetQty = map.targetQty ? parseNumber(r[map.targetQty]) : 0;
+    const targetNsi = map.targetNsi ? parseNumber(r[map.targetNsi]) : 0;
+    const targetTp = map.targetTp ? parseNumber(r[map.targetTp]) : 0;
+    if (targetQty === 0 && targetNsi === 0 && targetTp === 0) continue;
+    targets.push({ month, partyName, brand, sku, targetQty, targetNsi, targetTp });
+  }
+
+  const snapshot = {
+    generatedAt: new Date().toISOString(),
+    sourceFile: 'Target_Setup.xlsx',
+    sheetName,
+    isScaffoldedBaseline: isScaffoldedBaseline || existingRows.length === 0,
+    note,
+    targets,
+  };
+
+  fs.writeFileSync(path.join(DATA_DIR, 'targets-snapshot.json'), JSON.stringify(snapshot, null, 2));
+  console.log(`  -> targets-snapshot.json: ${targets.length} target rows (sheet="${sheetName}")`);
+  return snapshot;
+}
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
+const mtd = processMtd();
+const history = processHistory();
+processTargets(history, mtd);
+console.log('Done! All JSON snapshots generated in public/data/.');
