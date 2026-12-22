@@ -38,4 +38,4 @@ try {
   run('git', ['commit', '-m', `Data as of ${mtd.asOfDate}`, '--', 'public/data']);
 }
 run('git', ['push']);
-console.log(`Pushed. Data as of ${mtd.asOfDate}; the phone link updates when the GitHub Action finishes.`);
+console.log(`Pushed. Data as of ${mtd.asOfDate}; the Cloudflare link will update in 1-2 minutes.`);

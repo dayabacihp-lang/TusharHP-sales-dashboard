@@ -38,7 +38,7 @@ import { UploadModal } from './components/UploadModal';
 type TabKey = 'overview' | 'parties' | 'brands' | 'history' | 'targets';
 
 const TABS: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
-  { key: 'overview', label: 'Executive Pace', icon: <LayoutDashboard className="h-4 w-4" /> },
+  { key: 'overview', label: 'PREVIEW', icon: <LayoutDashboard className="h-4 w-4" /> },
   { key: 'parties', label: 'Key Accounts', icon: <Building2 className="h-4 w-4" /> },
   { key: 'brands', label: 'Brands & SKUs', icon: <Tag className="h-4 w-4" /> },
   { key: 'history', label: 'Historical (YTD & MoM)', icon: <History className="h-4 w-4" /> },
@@ -334,7 +334,7 @@ export default function App() {
               </div>
               <div>
                 <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 leading-tight">
-                  Key Accounts Sales Performance &amp; Target Time-Pace
+                  ACI HP Performance &amp; Time Pass_Tushar
                 </h1>
                 <p className="text-[11px] text-slate-500">
                   ACI Hygiene · Modern Trade · MTD Collaboration (Sales + Undelivered) &amp; Historical Trend
@@ -352,7 +352,7 @@ export default function App() {
               >
                 <CalendarDays className="h-3.5 w-3.5 text-blue-600" />
                 <span>
-                  {dateMode === 'file_as_of' ? 'As-Of' : 'Dhaka'}: {pace.asOfDate} ({formatPct(pace.timeElapsedPct)})
+                  Data as of: {mtd.asOfDate} · {dateMode === 'file_as_of' ? 'File' : 'Dhaka'} elapsed: {formatPct(pace.timeElapsedPct)}
                 </span>
               </button>
 
@@ -533,7 +533,7 @@ export default function App() {
             Source: {mtd.sourceFile} ({mtd.salesCount.toLocaleString()} sales · {mtd.undeliveredCount.toLocaleString()} undelivered) ·{' '}
             {history.monthCount} historical months ({history.startMonth} to {history.endMonth})
           </span>
-          <span>Sales &amp; Target Time-Pace Focus · Asia/Dhaka Context</span>
+          <span>Sales &amp; Target Time-Pass Focus · Asia/Dhaka Context</span>
         </div>
       </footer>
 

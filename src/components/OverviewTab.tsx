@@ -86,7 +86,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Hero Target Time-Pace Bar */}
+      {/* Hero Target Time-Pass Bar */}
       <PaceBar metrics={metrics} pace={pace} />
 
       {/* Row 1: Separate MTD Tracking & Combined Collaboration */}
@@ -174,7 +174,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         />
       </div>
 
-      {/* Row 2: Time-Pace, Projection & RDR */}
+      {/* Row 2: Time-Pass, Projection & RDR */}
       <div className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <KpiCard
           title="Pace Variance (vs Time)"
@@ -284,7 +284,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                Cumulative MTD Sales vs Target Time-Pace
+                Cumulative MTD Sales vs Target Time-Pass
               </h3>
               <p className="text-xs text-slate-500">
                 Day-by-day trajectory with combined point (Actual + Undelivered) at Day {pace.daysElapsed}
@@ -314,7 +314,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   interval={2}
                 />
                 <YAxis
-                  tickFormatter={(v) => formatBdtCompact(Number(v)).replace('৳', '')}
+                  tickFormatter={(v) => formatBdtCompact(Number(v))}
                   tick={{ fontSize: 11, fill: '#64748b' }}
                   tickLine={false}
                   axisLine={false}
@@ -406,7 +406,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
                 <XAxis
                   type="number"
-                  tickFormatter={(v) => formatBdtCompact(Number(v)).replace('৳', '')}
+                  tickFormatter={(v) => formatBdtCompact(Number(v))}
                   tick={{ fontSize: 10, fill: '#64748b' }}
                   tickLine={false}
                   axisLine={{ stroke: '#e2e8f0' }}

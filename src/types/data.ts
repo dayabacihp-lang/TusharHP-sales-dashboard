@@ -143,7 +143,7 @@ export interface CollaborationMetrics {
   combinedAchPct: number | null; // totalExpectedNsi / targetNsi
   qtyActualAchPct: number | null;
   qtyCombinedAchPct: number | null;
-  // Time-Pace
+  // Time-Pass
   timeElapsedPct: number;
   paceVarianceActualPct: number | null; // actualAchPct - timeElapsedPct
   paceVarianceCombinedPct: number | null; // combinedAchPct - timeElapsedPct

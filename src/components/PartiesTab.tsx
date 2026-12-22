@@ -160,7 +160,7 @@ export const PartiesTab: React.FC<PartiesTabProps> = ({ rows, pace, onSelectPart
 
       {/* Full Party Table */}
       <BreakdownTable
-        title="All Key Accounts — Sales, Undelivered & Target Time-Pace"
+        title="All Key Accounts — Sales, Undelivered & Target Time-Pass"
         subtitle={`Time-Elapsed: ${formatPct(pace.timeElapsedPct)} · ${formatSignedPp(0)} = exact linear pace. Click any row to cross-filter.`}
         rows={rows}
         dimensionLabel="Party Name"

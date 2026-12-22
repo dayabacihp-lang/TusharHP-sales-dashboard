@@ -89,7 +89,7 @@ export const BrandsSkusTab: React.FC<BrandsSkusTabProps> = ({
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
               <XAxis
                 type="number"
-                tickFormatter={(v) => formatBdtCompact(Number(v)).replace('৳', '')}
+                tickFormatter={(v) => formatBdtCompact(Number(v))}
                 tick={{ fontSize: 11, fill: '#64748b' }}
                 tickLine={false}
                 axisLine={{ stroke: '#e2e8f0' }}

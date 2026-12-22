@@ -33,7 +33,7 @@ export const PaceBar: React.FC<PaceBarProps> = ({ metrics, pace }) => {
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-blue-200">
-              Monthly Target Time-Pace Collaboration
+              Monthly Target Time-Pass Collaboration
             </h2>
             <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusMeta.cls}`}>
               {statusMeta.label}

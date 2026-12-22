@@ -195,7 +195,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
               />
               <YAxis
                 yAxisId="left"
-                tickFormatter={(v) => formatBdtCompact(Number(v)).replace('৳', '')}
+                tickFormatter={(v) => formatBdtCompact(Number(v))}
                 tick={{ fontSize: 11, fill: '#64748b' }}
                 tickLine={false}
                 axisLine={false}
