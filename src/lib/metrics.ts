@@ -1,6 +1,5 @@
 import type {
   CollaborationMetrics,
-  DateContextMode,
   DimensionBreakdownRow,
   HistoryMonthBucket,
   SalesLineItem,
@@ -22,26 +21,22 @@ export function getAsiaDhakaTodayIso(): string {
     month: '2-digit',
     day: '2-digit',
   }).formatToParts(new Date());
-  const y = parts.find((p) => p.type === 'year')?.value ?? '2026';
-  const m = parts.find((p) => p.type === 'month')?.value ?? '12';
-  const d = parts.find((p) => p.type === 'day')?.value ?? '01';
-  return `${y}-${m}-${d}`;
+  const year = parts.find((p) => p.type === 'year')?.value;
+  const month = parts.find((p) => p.type === 'month')?.value;
+  const day = parts.find((p) => p.type === 'day')?.value;
+  if (!year || !month || !day) {
+    throw new Error("Could not determine today's date in Asia/Dhaka.");
+  }
+  return `${year}-${month}-${day}`;
 }
 
 /**
- * Computes Time-Elapsed % = daysElapsed / totalDaysInMonth using either
- * the uploaded file As-Of date or Asia/Dhaka today context.
+ * Computes Time-Elapsed % = daysElapsed / totalDaysInMonth from Asia/Dhaka today.
  */
-export function computeTimePace(
-  fileAsOfDate: string,
-  mode: DateContextMode = 'file_as_of'
-): TimePaceContext {
-  const dhakaToday = getAsiaDhakaTodayIso();
-  const baseDate = mode === 'dhaka_today' ? dhakaToday : fileAsOfDate || dhakaToday;
-
-  const year = Number(baseDate.slice(0, 4));
-  const month = Number(baseDate.slice(5, 7));
-  const rawDay = Number(baseDate.slice(8, 10));
+export function computeTimePace(today = getAsiaDhakaTodayIso()): TimePaceContext {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  const rawDay = Number(today.slice(8, 10));
   const totalDaysInMonth = getDaysInMonth(year, month);
   const daysElapsed = Math.max(1, Math.min(rawDay, totalDaysInMonth));
   const daysRemaining = Math.max(0, totalDaysInMonth - daysElapsed);

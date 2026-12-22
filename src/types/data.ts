@@ -172,13 +172,10 @@ export interface DimensionBreakdownRow extends CollaborationMetrics {
   shareOfCombinedPct: number;
 }
 
-export type DateContextMode = 'file_as_of' | 'dhaka_today';
-
 export interface DashboardFilters {
   month: string;
   party: string; // 'ALL' or specific party
   brand: string; // 'ALL' or specific brand
   sku: string; // 'ALL' or specific skuCode
   search: string;
-  dateContextMode: DateContextMode;
 }

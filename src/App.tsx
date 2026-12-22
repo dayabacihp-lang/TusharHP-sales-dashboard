@@ -12,7 +12,6 @@ import {
   Upload,
 } from 'lucide-react';
 import type {
-  DateContextMode,
   HistorySnapshot,
   MtdSnapshot,
   TargetsSnapshot,
@@ -23,6 +22,7 @@ import {
   buildHistoricalTrend,
   computeCollaborationMetrics,
   computeTimePace,
+  getAsiaDhakaTodayIso,
   getPriorMonthBucket,
   getPriorMtdValue,
   resolveTarget,
@@ -53,12 +53,17 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   const [tab, setTab] = useState<TabKey>('overview');
+  const [dhakaToday, setDhakaToday] = useState(getAsiaDhakaTodayIso);
   const [partyFilter, setPartyFilter] = useState('ALL');
   const [brandFilter, setBrandFilter] = useState('ALL');
   const [skuFilter, setSkuFilter] = useState('ALL');
   const [search, setSearch] = useState('');
-  const [dateMode, setDateMode] = useState<DateContextMode>('file_as_of');
   const [uploadOpen, setUploadOpen] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setDhakaToday(getAsiaDhakaTodayIso()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -96,10 +101,7 @@ export default function App() {
     };
   }, []);
 
-  const pace = useMemo(
-    () => computeTimePace(mtd?.asOfDate ?? '2026-12-21', dateMode),
-    [mtd?.asOfDate, dateMode]
-  );
+  const pace = useMemo(() => computeTimePace(dhakaToday), [dhakaToday]);
 
   const partyOptions = useMemo(() => {
     const s = new Set<string>();
@@ -344,15 +346,12 @@ export default function App() {
 
             <div className="flex flex-wrap items-center gap-2">
               <button
-                onClick={() =>
-                  setDateMode((m) => (m === 'file_as_of' ? 'dhaka_today' : 'file_as_of'))
-                }
-                title="Toggle Time-Elapsed context between File As-Of date and Asia/Dhaka today"
+                title="Time-Elapsed context uses today's Asia/Dhaka date"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition-colors tabular-nums"
               >
                 <CalendarDays className="h-3.5 w-3.5 text-blue-600" />
                 <span>
-                  Data as of: {mtd.asOfDate} · {dateMode === 'file_as_of' ? 'File' : 'Dhaka'} elapsed: {formatPct(pace.timeElapsedPct)}
+                  Data as of: {pace.asOfDate} · Dhaka elapsed: {formatPct(pace.timeElapsedPct)}
                 </span>
               </button>
 

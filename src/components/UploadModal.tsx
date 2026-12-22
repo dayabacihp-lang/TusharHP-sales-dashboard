@@ -45,7 +45,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({
       });
       setStatus({
         type: 'ok',
-        msg: `Loaded ${parsed.sales.length.toLocaleString()} Sales rows and ${parsed.undelivered.length.toLocaleString()} Undelivered rows (As of ${parsed.asOfDate}).`,
+        msg: `Loaded ${parsed.sales.length.toLocaleString()} Sales rows and ${parsed.undelivered.length.toLocaleString()} Undelivered rows.`,
       });
     } catch (e) {
       setStatus({ type: 'err', msg: e instanceof Error ? e.message : 'Failed to parse workbook.' });

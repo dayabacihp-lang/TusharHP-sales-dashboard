@@ -7,6 +7,22 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = process.env.DASHBOARD_SRC || root;
 const dryRun = process.argv.includes('--dry-run');
 
+function getDhakaTodayIso() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Dhaka',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const year = parts.find((part) => part.type === 'year')?.value;
+  const month = parts.find((part) => part.type === 'month')?.value;
+  const day = parts.find((part) => part.type === 'day')?.value;
+  if (!year || !month || !day) {
+    throw new Error("Could not determine today's date in Asia/Dhaka.");
+  }
+  return `${year}-${month}-${day}`;
+}
+
 const need = ['Till Date.xlsx', 'Target_Setup.xlsx', "Sales Data_July'2025 to Nov'2026"];
 const missing = need.filter((n) => !fs.existsSync(path.join(src, n)));
 if (missing.length) throw new Error(`Missing in ${src}: ${missing.join(', ')}`);
@@ -25,9 +41,10 @@ const mtd = read('mtd-snapshot.json');
 if (!mtd.salesCount || !read('history-snapshot.json').monthCount || !read('targets-snapshot.json').targets.length) {
   throw new Error('A snapshot came out empty. Nothing was published.');
 }
+const today = getDhakaTodayIso();
 
 if (dryRun) {
-  console.log(`Dry run OK. Data as of ${mtd.asOfDate}; skipped git add/commit/push.`);
+  console.log(`Dry run OK. Data as of ${today}; skipped git add/commit/push.`);
   process.exit(0);
 }
 
@@ -35,7 +52,7 @@ run('git', ['add', 'public/data']);
 try {
   run('git', ['diff', '--cached', '--quiet', '--', 'public/data']);
 } catch {
-  run('git', ['commit', '-m', `Data as of ${mtd.asOfDate}`, '--', 'public/data']);
+  run('git', ['commit', '-m', `Data as of ${today}`, '--', 'public/data']);
 }
 run('git', ['push']);
-console.log(`Pushed. Data as of ${mtd.asOfDate}; the Cloudflare link will update in 1-2 minutes.`);
+console.log(`Pushed. Data as of ${today}; the Cloudflare link will update in 1-2 minutes.`);
