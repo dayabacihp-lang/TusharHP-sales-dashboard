@@ -73,6 +73,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({
         note: `Uploaded directly in browser from ${file.name} (${parsed.targets.length} rows).`,
         targets: parsed.targets,
         accountWiseTargets: [],
+        accountWiseTargetTotalBdt: 0,
         brandWiseTargets: [],
         accountWiseCollection: [],
         matchingDiagnostics: [],

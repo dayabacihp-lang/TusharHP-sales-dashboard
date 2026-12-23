@@ -105,6 +105,7 @@ export interface TargetsSnapshot {
   note: string;
   targets: TargetRow[];
   accountWiseTargets: AccountWiseTargetViewRow[];
+  accountWiseTargetTotalBdt: number;
   brandWiseTargets: BrandWiseTargetViewRow[];
   accountWiseCollection: AccountCollectionRow[];
   matchingDiagnostics: TargetMatchingDiagnostic[];

@@ -296,6 +296,7 @@ function buildSetupViews(wb, mtdSnapshot, allowMissingSheets = false) {
     if (allowMissingSheets) {
       return {
         accountWiseTargets: [],
+        accountWiseTargetTotalBdt: 0,
         brandWiseTargets: [],
         accountWiseCollection: [],
         matchingDiagnostics: [],
@@ -441,6 +442,9 @@ function buildSetupViews(wb, mtdSnapshot, allowMissingSheets = false) {
 
   return {
     accountWiseTargets,
+    accountWiseTargetTotalBdt: round2(
+      accountWiseTargets.reduce((total, row) => total + row.targetBdt, 0)
+    ),
     brandWiseTargets,
     accountWiseCollection,
     matchingDiagnostics,

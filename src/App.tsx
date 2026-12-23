@@ -177,9 +177,28 @@ export default function App() {
   }, [mtd, partyFilter, brandFilter, skuFilter, q]);
 
   const targetList = targets?.targets ?? [];
+  const accountWiseTargetNsi = useMemo(() => {
+    const accountTargets = targets?.accountWiseTargets ?? [];
+    if (accountTargets.length === 0) return null;
+    const snapshotTotal = targets?.accountWiseTargetTotalBdt;
+    return typeof snapshotTotal === 'number' && Number.isFinite(snapshotTotal)
+      ? snapshotTotal
+      : accountTargets.reduce((total, row) => total + row.targetBdt, 0);
+  }, [targets]);
   const activeTarget = useMemo(
-    () => resolveTarget(targetList, pace.yearMonth, partyFilter, brandFilter, skuFilter),
-    [targetList, pace.yearMonth, partyFilter, brandFilter, skuFilter]
+    () => {
+      const resolved = resolveTarget(targetList, pace.yearMonth, partyFilter, brandFilter, skuFilter);
+      if (
+        accountWiseTargetNsi !== null &&
+        partyFilter === 'ALL' &&
+        brandFilter === 'ALL' &&
+        skuFilter === 'ALL'
+      ) {
+        return { ...resolved, targetNsi: accountWiseTargetNsi, source: 'global_all' as const };
+      }
+      return resolved;
+    },
+    [targetList, pace.yearMonth, partyFilter, brandFilter, skuFilter, accountWiseTargetNsi]
   );
 
   const metrics = useMemo(

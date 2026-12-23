@@ -50,6 +50,17 @@ if (
 ) {
   throw new Error('A snapshot came out empty. Nothing was published.');
 }
+const accountWiseTargetTotalBdt = targets.accountWiseTargets.reduce(
+  (total, row) => total + Number(row.targetBdt),
+  0
+);
+if (
+  targets.accountWiseTargets.length === 0 ||
+  !Number.isFinite(targets.accountWiseTargetTotalBdt) ||
+  Math.abs(accountWiseTargetTotalBdt - targets.accountWiseTargetTotalBdt) > 0.01
+) {
+  throw new Error('Account Wise Tgt Vs Ach targets are missing or the BDT total does not reconcile.');
+}
 const today = getDhakaTodayIso();
 
 if (dryRun) {
