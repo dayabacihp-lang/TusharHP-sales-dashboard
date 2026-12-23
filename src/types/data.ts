@@ -104,6 +104,48 @@ export interface TargetsSnapshot {
   isScaffoldedBaseline: boolean;
   note: string;
   targets: TargetRow[];
+  accountWiseTargets: AccountWiseTargetViewRow[];
+  brandWiseTargets: BrandWiseTargetViewRow[];
+  accountWiseCollection: AccountCollectionRow[];
+  matchingDiagnostics: TargetMatchingDiagnostic[];
+  setupSheetNames: Record<string, string>;
+}
+
+export interface AccountWiseTargetViewRow {
+  partyName: string;
+  targetBdt: number;
+  referenceAchievementBdt: number;
+  salesBdt: number;
+  undeliveredBdt: number;
+  creditNoteBdt: number;
+  matched: boolean;
+}
+
+export interface BrandWiseTargetViewRow {
+  brandName: string;
+  targetBdt: number;
+  referenceAchievementBdt: number;
+  salesBdt: number;
+  undeliveredBdt: number;
+  creditNoteBdt: number;
+  matched: boolean;
+}
+
+export interface AccountCollectionRow {
+  partyName: string;
+  collectionBdt: number | null;
+}
+
+export interface TargetMatchingDiagnostic {
+  dimension: 'account' | 'brand';
+  name: string;
+  matched: boolean;
+  referenceAchievementBdt: number;
+  tillDateAchievementBdt: number;
+  varianceBdt: number;
+  varianceCr: number;
+  creditNoteBdt: number;
+  flags: string[];
 }
 
 export interface TimePaceContext {

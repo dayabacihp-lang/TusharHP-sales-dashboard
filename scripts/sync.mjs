@@ -38,7 +38,16 @@ run(process.execPath, ['scripts/generate-snapshots.mjs']);
 
 const read = (f) => JSON.parse(fs.readFileSync(path.join(root, 'public/data', f), 'utf8'));
 const mtd = read('mtd-snapshot.json');
-if (!mtd.salesCount || !read('history-snapshot.json').monthCount || !read('targets-snapshot.json').targets.length) {
+const targets = read('targets-snapshot.json');
+if (
+  !mtd.salesCount ||
+  !read('history-snapshot.json').monthCount ||
+  !targets.targets.length ||
+  !Array.isArray(targets.accountWiseTargets) ||
+  !Array.isArray(targets.brandWiseTargets) ||
+  !Array.isArray(targets.accountWiseCollection) ||
+  !Array.isArray(targets.matchingDiagnostics)
+) {
   throw new Error('A snapshot came out empty. Nothing was published.');
 }
 const today = getDhakaTodayIso();

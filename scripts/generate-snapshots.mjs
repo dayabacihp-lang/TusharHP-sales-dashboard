@@ -256,6 +256,198 @@ function round2(n) {
   return Math.round(n * 100) / 100;
 }
 
+function normalizeMatchKey(value) {
+  return String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+const BRAND_GROUP_MEMBERS = {
+  'baby diaper': ['Twinkle Pant Diaper', 'Twinkle Belt Diaper'],
+  'baby feeding solutions': ['Twinkle Baby Feeder', 'Twinkle Feeder Nipple'],
+  'baby wipes': ['Twinkle Baby Wipes Jar', 'Twinkle Baby Wipes Pouch'],
+  'freedom napkin': ['Freedom Wings', 'Freedom Belt Panty', 'Freedom Popular'],
+};
+
+function brandMatchKey(value) {
+  return normalizeMatchKey(value);
+}
+
+function groupedBrandKeys(value) {
+  const key = brandMatchKey(value);
+  const group = BRAND_GROUP_MEMBERS[key];
+  if (group) return group.map(brandMatchKey);
+  for (const [groupKey, members] of Object.entries(BRAND_GROUP_MEMBERS)) {
+    if (members.some((member) => brandMatchKey(member) === key)) return [key];
+    if (brandMatchKey(groupKey) === key) return members.map(brandMatchKey);
+  }
+  return [key];
+}
+
+function buildSetupViews(wb, mtdSnapshot, allowMissingSheets = false) {
+  const requiredSheets = [
+    'Account Wise Tgt Vs Ach',
+    'Brand Wise',
+    'Account Wise Collection',
+  ];
+  const sheetNames = Object.fromEntries(
+    requiredSheets.map((name) => [name, findSheet(wb, [name])])
+  );
+  const missingSheets = requiredSheets.filter((name) => !sheetNames[name]);
+  if (missingSheets.length) {
+    if (allowMissingSheets) {
+      return {
+        accountWiseTargets: [],
+        brandWiseTargets: [],
+        accountWiseCollection: [],
+        matchingDiagnostics: [],
+        setupSheetNames: {},
+      };
+    }
+    throw new Error(`Target_Setup.xlsx is missing required sheets: ${missingSheets.join(', ')}`);
+  }
+
+  const rowsFrom = (sheetName) => getSheetData(wb.Sheets[sheetNames[sheetName]]).rows;
+  const normalizedHeaders = (row) =>
+    Object.fromEntries(Object.entries(row).map(([key, value]) => [normalizeHeaderKey(key), value]));
+  const findValue = (row, candidates) => {
+    const normalized = normalizedHeaders(row);
+    for (const candidate of candidates) {
+      const key = normalizeHeaderKey(candidate);
+      if (Object.prototype.hasOwnProperty.call(normalized, key)) return normalized[key];
+    }
+    return undefined;
+  };
+  const excludeTotal = (name) => !/^(grand\s*total|total)$/i.test(String(name ?? '').trim());
+
+  const salesByAccount = new Map();
+  for (const line of mtdSnapshot.sales) {
+    const key = normalizeMatchKey(normalizePartyName(line.party, line.customerCode));
+    const current = salesByAccount.get(key) ?? { nsi: 0, creditNoteNsi: 0, count: 0 };
+    current.nsi += line.nsi;
+    if (/credit/i.test(line.invoiceType) || line.nsi < 0) current.creditNoteNsi += line.nsi;
+    current.count += 1;
+    salesByAccount.set(key, current);
+  }
+  const undeliveredByAccount = new Map();
+  for (const line of mtdSnapshot.undelivered) {
+    const key = normalizeMatchKey(normalizePartyName(line.party, line.customerCode));
+    undeliveredByAccount.set(
+      key,
+      (undeliveredByAccount.get(key) ?? 0) + line.undeliveredNsi
+    );
+  }
+
+  const accountLatest = new Map();
+  for (const row of rowsFrom('Account Wise Tgt Vs Ach')) {
+    const partyName = String(findValue(row, ['Party Name', 'Account', 'Customer Name']) ?? '').trim();
+    if (!partyName || !excludeTotal(partyName)) continue;
+    const rawTarget = findValue(row, ['December Target', 'Target']);
+    const scale = Math.abs(parseNumber(rawTarget)) >= 10000 ? 1 : 1000000;
+    accountLatest.set(normalizeMatchKey(normalizePartyName(partyName)), {
+      partyName,
+      targetBdt: parseNumber(rawTarget) * scale,
+      referenceAchievementBdt: parseNumber(findValue(row, ['Achievement'])) * scale,
+    });
+  }
+  const accountWiseTargets = [...accountLatest.values()].map((row) => {
+    const key = normalizeMatchKey(normalizePartyName(row.partyName));
+    const sales = salesByAccount.get(key);
+    const hasTillDateMatch = salesByAccount.has(key) || undeliveredByAccount.has(key);
+    return {
+      ...row,
+      salesBdt: round2(sales?.nsi ?? 0),
+      undeliveredBdt: round2(undeliveredByAccount.get(key) ?? 0),
+      creditNoteBdt: round2(sales?.creditNoteNsi ?? 0),
+      matched: hasTillDateMatch,
+    };
+  });
+
+  const salesByBrand = new Map();
+  for (const line of mtdSnapshot.sales) {
+    const key = brandMatchKey(line.brand);
+    const current = salesByBrand.get(key) ?? { nsi: 0, creditNoteNsi: 0, count: 0 };
+    current.nsi += line.nsi;
+    if (/credit/i.test(line.invoiceType) || line.nsi < 0) current.creditNoteNsi += line.nsi;
+    current.count += 1;
+    salesByBrand.set(key, current);
+  }
+  const undeliveredByBrand = new Map();
+  for (const line of mtdSnapshot.undelivered) {
+    const key = brandMatchKey(line.brand);
+    undeliveredByBrand.set(
+      key,
+      (undeliveredByBrand.get(key) ?? 0) + line.undeliveredNsi
+    );
+  }
+  const brandWiseTargets = rowsFrom('Brand Wise')
+    .map((row) => {
+      const brandName = String(findValue(row, ['BrandName', 'Brand']) ?? '').trim();
+      if (!brandName || !excludeTotal(brandName)) return null;
+      const keys = groupedBrandKeys(brandName);
+      const sum = (map, property) =>
+        keys.reduce((total, key) => {
+          const value = map.get(key);
+          return total + (typeof value === 'number' ? value : value?.[property] ?? 0);
+        }, 0);
+      const hasTillDateMatch = keys.some(
+        (key) => salesByBrand.has(key) || undeliveredByBrand.has(key)
+      );
+      return {
+        brandName,
+        targetBdt: parseNumber(findValue(row, ['Target'])) * 1000000,
+        referenceAchievementBdt: parseNumber(findValue(row, ['NSI', 'Achievement'])) * 1000000,
+        salesBdt: round2(sum(salesByBrand, 'nsi')),
+        undeliveredBdt: round2(sum(undeliveredByBrand, 'nsi')),
+        creditNoteBdt: round2(sum(salesByBrand, 'creditNoteNsi')),
+        matched: hasTillDateMatch,
+      };
+    })
+    .filter(Boolean);
+
+  const accountWiseCollection = rowsFrom('Account Wise Collection')
+    .map((row) => ({
+      partyName: String(findValue(row, ['Party Name', 'Account', 'Customer Name']) ?? '').trim(),
+      collectionBdt: (() => {
+        const value = findValue(row, ['Collection Till Date', 'Collection']);
+        return value == null || value === '' ? null : parseNumber(value);
+      })(),
+    }))
+    .filter((row) => row.partyName && excludeTotal(row.partyName));
+
+  const matchingDiagnostics = [];
+  for (const [dimension, rows] of [
+    ['account', accountWiseTargets],
+    ['brand', brandWiseTargets],
+  ]) {
+    for (const row of rows) {
+      const tillDateAchievementBdt = row.salesBdt;
+      const varianceBdt = round2(tillDateAchievementBdt - row.referenceAchievementBdt);
+      const flags = [];
+      if (!row.matched) flags.push('Unmatched');
+      if (varianceBdt !== 0 && Math.abs(varianceBdt) <= 1) flags.push('Rounding');
+      if (row.creditNoteBdt !== 0) flags.push('Credit note');
+      matchingDiagnostics.push({
+        dimension,
+        name: dimension === 'account' ? row.partyName : row.brandName,
+        matched: row.matched,
+        referenceAchievementBdt: round2(row.referenceAchievementBdt),
+        tillDateAchievementBdt,
+        varianceBdt,
+        varianceCr: varianceBdt / 10000000,
+        creditNoteBdt: row.creditNoteBdt,
+        flags,
+      });
+    }
+  }
+
+  return {
+    accountWiseTargets,
+    brandWiseTargets,
+    accountWiseCollection,
+    matchingDiagnostics,
+    setupSheetNames: sheetNames,
+  };
+}
+
 function processMtd() {
   console.log('Reading Till Date.xlsx...');
   const wb = readWorkbookSafe(TILL_DATE_PATH);
@@ -671,6 +863,7 @@ function processTargets(historySnapshot, mtdSnapshot) {
     isScaffoldedBaseline: isScaffoldedBaseline || existingRows.length === 0,
     note,
     targets,
+    ...buildSetupViews(wb, mtdSnapshot, isScaffoldedBaseline),
   };
 
   fs.writeFileSync(path.join(DATA_DIR, 'targets-snapshot.json'), JSON.stringify(snapshot, null, 2));

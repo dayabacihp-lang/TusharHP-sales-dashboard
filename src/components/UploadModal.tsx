@@ -72,6 +72,11 @@ export const UploadModal: React.FC<UploadModalProps> = ({
         isScaffoldedBaseline: false,
         note: `Uploaded directly in browser from ${file.name} (${parsed.targets.length} rows).`,
         targets: parsed.targets,
+        accountWiseTargets: [],
+        brandWiseTargets: [],
+        accountWiseCollection: [],
+        matchingDiagnostics: [],
+        setupSheetNames: {},
       });
       setStatus({
         type: 'ok',

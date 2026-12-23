@@ -72,7 +72,7 @@ export default function App() {
         const [mtdRes, histRes, tgtRes] = await Promise.all([
           fetch('/data/mtd-snapshot.json'),
           fetch('/data/history-snapshot.json'),
-          fetch('/data/targets-snapshot.json'),
+          fetch('/data/targets-snapshot.json', { cache: 'no-cache' }),
         ]);
         if (!mtdRes.ok || !histRes.ok || !tgtRes.ok) {
           throw new Error(
@@ -518,6 +518,8 @@ export default function App() {
             targetsSnapshot={targets}
             diagnostics={allDiagnostics}
             defaultMonth={pace.yearMonth}
+            asOfDate={mtd.asOfDate}
+            timeElapsedPct={pace.timeElapsedPct}
             partyOptions={partyOptions}
             brandOptions={brandOptions}
             onUpdateTargets={setTargets}
