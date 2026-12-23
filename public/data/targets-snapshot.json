@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T11:54:56.432Z",
+  "generatedAt": "2026-12-23T12:41:13.086Z",
   "sourceFile": "Target_Setup.xlsx",
   "sheetName": "Targets",
   "isScaffoldedBaseline": false,
@@ -485,6 +485,7 @@
       "matched": false
     }
   ],
+  "accountWiseTargetTotalBdt": 32000001.43,
   "brandWiseTargets": [
     {
       "brandName": "Twinkle Pant Diaper",
