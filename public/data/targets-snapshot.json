@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T12:41:13.086Z",
+  "generatedAt": "2026-12-24T09:30:24.133Z",
   "sourceFile": "Target_Setup.xlsx",
   "sheetName": "Targets",
   "isScaffoldedBaseline": false,
@@ -217,7 +217,7 @@
     {
       "partyName": "Shwapno",
       "targetBdt": 19000000.4424332,
-      "referenceAchievementBdt": 5409710.549999991,
+      "referenceAchievementBdt": 5566068.949999987,
       "salesBdt": 5409710.55,
       "undeliveredBdt": 14728758.59,
       "creditNoteBdt": -17627.71,
@@ -253,7 +253,7 @@
     {
       "partyName": "Daily Shopping",
       "targetBdt": 1500000,
-      "referenceAchievementBdt": 637208.059999999,
+      "referenceAchievementBdt": 652902.1099999988,
       "salesBdt": 637208.06,
       "undeliveredBdt": 76778.87,
       "creditNoteBdt": -9618.2,
@@ -271,7 +271,7 @@
     {
       "partyName": "Unimart",
       "targetBdt": 1000000,
-      "referenceAchievementBdt": 165224.11999999988,
+      "referenceAchievementBdt": 165224.12,
       "salesBdt": 165224.12,
       "undeliveredBdt": 245821.77,
       "creditNoteBdt": -6085.32,
@@ -307,7 +307,7 @@
     {
       "partyName": "Utshab Super Market",
       "targetBdt": 105140,
-      "referenceAchievementBdt": 56006.360000000015,
+      "referenceAchievementBdt": 56006.36,
       "salesBdt": 56006.36,
       "undeliveredBdt": 51112.14,
       "creditNoteBdt": 0,
@@ -490,7 +490,7 @@
     {
       "brandName": "Twinkle Pant Diaper",
       "targetBdt": 11000000,
-      "referenceAchievementBdt": 6921423.5100000175,
+      "referenceAchievementBdt": 6984610.610000007,
       "salesBdt": 6921423.51,
       "undeliveredBdt": 5833685.12,
       "creditNoteBdt": -18738.44,
@@ -499,7 +499,7 @@
     {
       "brandName": "Twinkle Belt Diaper",
       "targetBdt": 2000000,
-      "referenceAchievementBdt": 695478.5700000017,
+      "referenceAchievementBdt": 724843.7500000024,
       "salesBdt": 695478.57,
       "undeliveredBdt": 1956532.58,
       "creditNoteBdt": -23027.14,
@@ -508,7 +508,7 @@
     {
       "brandName": "Baby Diaper",
       "targetBdt": 13000000,
-      "referenceAchievementBdt": 7616902.080000019,
+      "referenceAchievementBdt": 7709454.36000001,
       "salesBdt": 7616902.08,
       "undeliveredBdt": 7790217.7,
       "creditNoteBdt": -41765.58,
@@ -517,7 +517,7 @@
     {
       "brandName": "Twinkle Baby Feeder",
       "targetBdt": 80000,
-      "referenceAchievementBdt": 33484.83000000003,
+      "referenceAchievementBdt": 33484.83000000001,
       "salesBdt": 33484.83,
       "undeliveredBdt": 9350.53,
       "creditNoteBdt": -5124.73,
@@ -526,7 +526,7 @@
     {
       "brandName": "Twinkle Feeder Nipple",
       "targetBdt": 20000,
-      "referenceAchievementBdt": 2693.3399999999997,
+      "referenceAchievementBdt": 2693.339999999999,
       "salesBdt": 2693.34,
       "undeliveredBdt": 4056.88,
       "creditNoteBdt": -48.68,
@@ -535,7 +535,7 @@
     {
       "brandName": "Baby Feeding Solutions",
       "targetBdt": 100000,
-      "referenceAchievementBdt": 36178.17000000003,
+      "referenceAchievementBdt": 36178.17000000001,
       "salesBdt": 36178.17,
       "undeliveredBdt": 13407.41,
       "creditNoteBdt": -5173.41,
@@ -544,7 +544,7 @@
     {
       "brandName": "Twinkle Baby Wipes Jar",
       "targetBdt": 240000,
-      "referenceAchievementBdt": 70542.39999999998,
+      "referenceAchievementBdt": 75530.35000000003,
       "salesBdt": 70542.4,
       "undeliveredBdt": 208438.43,
       "creditNoteBdt": -530.29,
@@ -553,7 +553,7 @@
     {
       "brandName": "Twinkle Baby Wipes Pouch",
       "targetBdt": 360000,
-      "referenceAchievementBdt": 113900.01,
+      "referenceAchievementBdt": 113900.0100000001,
       "salesBdt": 113900.01,
       "undeliveredBdt": 224599.65,
       "creditNoteBdt": -8481.47,
@@ -562,7 +562,7 @@
     {
       "brandName": "Baby Wipes",
       "targetBdt": 600000,
-      "referenceAchievementBdt": 184442.40999999997,
+      "referenceAchievementBdt": 189430.36000000013,
       "salesBdt": 184442.41,
       "undeliveredBdt": 433038.08,
       "creditNoteBdt": -9011.76,
@@ -580,7 +580,7 @@
     {
       "brandName": "Twinkle Baby soap",
       "targetBdt": 200000,
-      "referenceAchievementBdt": 25725.009999999987,
+      "referenceAchievementBdt": 25725.01,
       "salesBdt": 25725.01,
       "undeliveredBdt": 19357.47,
       "creditNoteBdt": -4537.19,
@@ -634,7 +634,7 @@
     {
       "brandName": "Freedom Belt Panty",
       "targetBdt": 600000,
-      "referenceAchievementBdt": 92653.91,
+      "referenceAchievementBdt": 93629.74999999997,
       "salesBdt": 92653.91,
       "undeliveredBdt": 84629.62,
       "creditNoteBdt": -3282.83,
@@ -652,7 +652,7 @@
     {
       "brandName": "Freedom Wings",
       "targetBdt": 17200000,
-      "referenceAchievementBdt": 5597785.2700000005,
+      "referenceAchievementBdt": 5671321.650000003,
       "salesBdt": 5597785.27,
       "undeliveredBdt": 9030123.93,
       "creditNoteBdt": -362375.45,
@@ -661,7 +661,7 @@
     {
       "brandName": "Freedom Napkin",
       "targetBdt": 17869999.999999996,
-      "referenceAchievementBdt": 5694159.630000001,
+      "referenceAchievementBdt": 5768671.850000003,
       "salesBdt": 5694159.63,
       "undeliveredBdt": 9115011.55,
       "creditNoteBdt": -365807.83,
@@ -835,10 +835,10 @@
       "dimension": "account",
       "name": "Shwapno",
       "matched": true,
-      "referenceAchievementBdt": 5409710.55,
+      "referenceAchievementBdt": 5566068.95,
       "tillDateAchievementBdt": 5409710.55,
-      "varianceBdt": 0,
-      "varianceCr": 0,
+      "varianceBdt": -156358.4,
+      "varianceCr": -0.015635839999999998,
       "creditNoteBdt": -17627.71,
       "flags": [
         "Credit note"
@@ -887,10 +887,10 @@
       "dimension": "account",
       "name": "Daily Shopping",
       "matched": true,
-      "referenceAchievementBdt": 637208.06,
+      "referenceAchievementBdt": 652902.11,
       "tillDateAchievementBdt": 637208.06,
-      "varianceBdt": 0,
-      "varianceCr": 0,
+      "varianceBdt": -15694.05,
+      "varianceCr": -0.0015694049999999998,
       "creditNoteBdt": -9618.2,
       "flags": [
         "Credit note"
@@ -1207,10 +1207,10 @@
       "dimension": "brand",
       "name": "Twinkle Pant Diaper",
       "matched": true,
-      "referenceAchievementBdt": 6921423.51,
+      "referenceAchievementBdt": 6984610.61,
       "tillDateAchievementBdt": 6921423.51,
-      "varianceBdt": 0,
-      "varianceCr": 0,
+      "varianceBdt": -63187.1,
+      "varianceCr": -0.00631871,
       "creditNoteBdt": -18738.44,
       "flags": [
         "Credit note"
@@ -1220,10 +1220,10 @@
       "dimension": "brand",
       "name": "Twinkle Belt Diaper",
       "matched": true,
-      "referenceAchievementBdt": 695478.57,
+      "referenceAchievementBdt": 724843.75,
       "tillDateAchievementBdt": 695478.57,
-      "varianceBdt": 0,
-      "varianceCr": 0,
+      "varianceBdt": -29365.18,
+      "varianceCr": -0.002936518,
       "creditNoteBdt": -23027.14,
       "flags": [
         "Credit note"
@@ -1233,10 +1233,10 @@
       "dimension": "brand",
       "name": "Baby Diaper",
       "matched": true,
-      "referenceAchievementBdt": 7616902.08,
+      "referenceAchievementBdt": 7709454.36,
       "tillDateAchievementBdt": 7616902.08,
-      "varianceBdt": 0,
-      "varianceCr": 0,
+      "varianceBdt": -92552.28,
+      "varianceCr": -0.009255227999999999,
       "creditNoteBdt": -41765.58,
       "flags": [
         "Credit note"
@@ -1285,10 +1285,10 @@
       "dimension": "brand",
       "name": "Twinkle Baby Wipes Jar",
       "matched": true,
-      "referenceAchievementBdt": 70542.4,
+      "referenceAchievementBdt": 75530.35,
       "tillDateAchievementBdt": 70542.4,
-      "varianceBdt": 0,
-      "varianceCr": 0,
+      "varianceBdt": -4987.95,
+      "varianceCr": -0.000498795,
       "creditNoteBdt": -530.29,
       "flags": [
         "Credit note"
@@ -1311,10 +1311,10 @@
       "dimension": "brand",
       "name": "Baby Wipes",
       "matched": true,
-      "referenceAchievementBdt": 184442.41,
+      "referenceAchievementBdt": 189430.36,
       "tillDateAchievementBdt": 184442.41,
-      "varianceBdt": 0,
-      "varianceCr": 0,
+      "varianceBdt": -4987.95,
+      "varianceCr": -0.000498795,
       "creditNoteBdt": -9011.76,
       "flags": [
         "Credit note"
@@ -1413,10 +1413,10 @@
       "dimension": "brand",
       "name": "Freedom Belt Panty",
       "matched": true,
-      "referenceAchievementBdt": 92653.91,
+      "referenceAchievementBdt": 93629.75,
       "tillDateAchievementBdt": 92653.91,
-      "varianceBdt": 0,
-      "varianceCr": 0,
+      "varianceBdt": -975.84,
+      "varianceCr": -0.000097584,
       "creditNoteBdt": -3282.83,
       "flags": [
         "Credit note"
@@ -1439,10 +1439,10 @@
       "dimension": "brand",
       "name": "Freedom Wings",
       "matched": true,
-      "referenceAchievementBdt": 5597785.27,
+      "referenceAchievementBdt": 5671321.65,
       "tillDateAchievementBdt": 5597785.27,
-      "varianceBdt": 0,
-      "varianceCr": 0,
+      "varianceBdt": -73536.38,
+      "varianceCr": -0.007353638000000001,
       "creditNoteBdt": -362375.45,
       "flags": [
         "Credit note"
@@ -1452,10 +1452,10 @@
       "dimension": "brand",
       "name": "Freedom Napkin",
       "matched": true,
-      "referenceAchievementBdt": 5694159.63,
+      "referenceAchievementBdt": 5768671.85,
       "tillDateAchievementBdt": 5694159.63,
-      "varianceBdt": 0,
-      "varianceCr": 0,
+      "varianceBdt": -74512.22,
+      "varianceCr": -0.007451222,
       "creditNoteBdt": -365807.83,
       "flags": [
         "Credit note"
