@@ -13,6 +13,7 @@ import {
 import type { DimensionBreakdownRow, TimePaceContext } from '../types/data';
 import { BreakdownTable } from './BreakdownTable';
 import { formatBdtCompact, formatPct, formatSignedPp } from '../lib/formatters';
+import { useIsMobile } from '../lib/useIsMobile';
 
 interface PartiesTabProps {
   rows: DimensionBreakdownRow[];
@@ -21,11 +22,13 @@ interface PartiesTabProps {
 }
 
 export const PartiesTab: React.FC<PartiesTabProps> = ({ rows, pace, onSelectParty }) => {
+  const isMobile = useIsMobile();
+  const nameLimit = isMobile ? 12 : 18;
   const targetedRows = rows
     .filter((r) => r.targetNsi > 0 && r.paceVarianceCombinedPct !== null)
     .slice(0, 12)
     .map((r) => ({
-      name: r.label.length > 18 ? `${r.label.slice(0, 17)}…` : r.label,
+      name: r.label.length > nameLimit ? `${r.label.slice(0, nameLimit - 1)}…` : r.label,
       fullName: r.label,
       variancePp: Number(((r.paceVarianceCombinedPct ?? 0) * 100).toFixed(1)),
       combinedPct: r.combinedAchPct ?? 0,
@@ -48,7 +51,7 @@ export const PartiesTab: React.FC<PartiesTabProps> = ({ rows, pace, onSelectPart
                 Percentage points ahead (+) or behind (−) linear pace based on Combined Ach % (Sales + Undelivered)
               </p>
             </div>
-            <div className="flex items-center gap-3 text-[11px] font-medium text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-slate-500">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" /> On Pace (≥ 0 pp)
               </span>
@@ -61,12 +64,12 @@ export const PartiesTab: React.FC<PartiesTabProps> = ({ rows, pace, onSelectPart
             </div>
           </div>
 
-          <div className="h-[300px] w-full">
+          <div className="h-[340px] sm:h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={targetedRows}
                 layout="vertical"
-                margin={{ top: 5, right: 24, left: 10, bottom: 5 }}
+                margin={{ top: 5, right: isMobile ? 12 : 24, left: isMobile ? 0 : 10, bottom: 5 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
                 <XAxis
@@ -79,7 +82,7 @@ export const PartiesTab: React.FC<PartiesTabProps> = ({ rows, pace, onSelectPart
                 <YAxis
                   type="category"
                   dataKey="name"
-                  width={window.innerWidth < 640 ? 96 : 132}
+                  width={isMobile ? 88 : 132}
                   tick={{ fontSize: 11, fill: '#334155', fontWeight: 500 }}
                   tickLine={false}
                   axisLine={false}

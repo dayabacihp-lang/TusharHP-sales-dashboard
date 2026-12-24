@@ -36,6 +36,7 @@ import {
   formatSignedPp,
 } from '../lib/formatters';
 import { PaceBar } from './PaceBar';
+import { useIsMobile } from '../lib/useIsMobile';
 import { KpiCard } from './KpiCard';
 import { BreakdownTable } from './BreakdownTable';
 
@@ -74,8 +75,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   isGlobalView,
   onSelectParty,
 }) => {
+  const isMobile = useIsMobile();
+  const nameLimit = isMobile ? 11 : 16;
   const topAccountsChart = partyRows.slice(0, 8).map((r) => ({
-    name: r.label.length > 16 ? `${r.label.slice(0, 15)}…` : r.label,
+    name: r.label.length > nameLimit ? `${r.label.slice(0, nameLimit - 1)}…` : r.label,
     fullName: r.label,
     Sales: Math.round(r.salesNsi),
     Undelivered: Math.round(r.undeliveredNsi),
@@ -311,14 +314,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   tick={{ fontSize: 11, fill: '#64748b' }}
                   tickLine={false}
                   axisLine={{ stroke: '#e2e8f0' }}
-                  interval={2}
+                  interval={isMobile ? 4 : 2}
                 />
                 <YAxis
                   tickFormatter={(v) => formatBdtCompact(Number(v))}
                   tick={{ fontSize: 11, fill: '#64748b' }}
                   tickLine={false}
                   axisLine={false}
-                  width={56}
+                  width={isMobile ? 46 : 56}
                 />
                 <Tooltip
                   formatter={(value: unknown, name: string) => [
@@ -396,7 +399,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               Sales Till Date + committed Undelivered NSI collaboration
             </p>
           </div>
-          <div className="h-[260px] sm:h-[310px] w-full">
+          <div className="h-[300px] sm:h-[310px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={topAccountsChart}
@@ -414,7 +417,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <YAxis
                   type="category"
                   dataKey="name"
-                  width={108}
+                  width={isMobile ? 78 : 108}
                   tick={{ fontSize: 11, fill: '#334155', fontWeight: 500 }}
                   tickLine={false}
                   axisLine={false}

@@ -44,6 +44,41 @@ const STATUS_BADGE = {
   no_target: { label: 'No Target', cls: 'bg-slate-100 text-slate-500 border-slate-200' },
 };
 
+const MOBILE_SORT_OPTIONS: Array<{ key: SortKey; label: string }> = [
+  { key: 'totalExpectedNsi', label: 'Total Expected NSI' },
+  { key: 'salesNsi', label: 'Sales NSI' },
+  { key: 'targetNsi', label: 'Target NSI' },
+  { key: 'combinedAchPct', label: 'Combined Ach %' },
+  { key: 'paceVarianceCombinedPct', label: 'Pace Variance' },
+  { key: 'projectedEomCombinedNsi', label: 'Projected EOM' },
+  { key: 'rdrAfterUndelivered', label: 'RDR After Undel.' },
+  { key: 'momVsPriorMtdPct', label: 'vs Prior MTD' },
+  { key: 'label', label: 'Name (A–Z)' },
+];
+
+const STAT_TONE: Record<'default' | 'amber' | 'indigo' | 'emerald' | 'rose' | 'muted', string> = {
+  default: 'text-slate-700',
+  amber: 'text-amber-700',
+  indigo: 'text-indigo-700',
+  emerald: 'text-emerald-600',
+  rose: 'text-rose-600',
+  muted: 'text-slate-400',
+};
+
+const MobileStat: React.FC<{
+  label: string;
+  value: string;
+  strong?: boolean;
+  tone?: keyof typeof STAT_TONE;
+}> = ({ label, value, strong, tone = 'default' }) => (
+  <div className="min-w-0">
+    <dt className="truncate text-[9px] font-semibold uppercase tracking-wider text-slate-400">{label}</dt>
+    <dd className={`truncate ${strong ? 'font-bold text-slate-900' : 'font-medium'} ${strong ? '' : STAT_TONE[tone]}`}>
+      {value}
+    </dd>
+  </div>
+);
+
 export const BreakdownTable: React.FC<BreakdownTableProps> = ({
   title,
   subtitle,
@@ -161,7 +196,132 @@ export const BreakdownTable: React.FC<BreakdownTableProps> = ({
         </div>
       </div>
 
-      <div className={`overflow-auto bi-scroll ${maxHeightClass}`}>
+      {/* Mobile card list (< md) */}
+      <div className="md:hidden">
+        <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-3 py-2">
+          <label htmlFor={`sort-${exportName}`} className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            Sort
+          </label>
+          <select
+            id={`sort-${exportName}`}
+            value={sortKey}
+            onChange={(e) => {
+              const k = e.target.value as SortKey;
+              setSortKey(k);
+              setSortDir(k === 'label' ? 'asc' : 'desc');
+            }}
+            className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-800"
+          >
+            {MOBILE_SORT_OPTIONS.map((o) => (
+              <option key={o.key} value={o.key}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))}
+            className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600"
+            aria-label={sortDir === 'desc' ? 'Sorted high to low' : 'Sorted low to high'}
+          >
+            {sortDir === 'desc' ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />}
+          </button>
+        </div>
+
+        <div className="max-h-[70vh] divide-y divide-slate-100 overflow-auto bi-scroll tabular-nums">
+          {sortedRows.length === 0 ? (
+            <p className="px-4 py-8 text-center text-xs text-slate-400">No records match the current filters.</p>
+          ) : (
+            sortedRows.map((r) => {
+              const badge = STATUS_BADGE[r.status];
+              const actualW = Math.min(100, Math.max(0, (r.actualAchPct ?? 0) * 100));
+              const undelW = Math.min(100 - actualW, Math.max(0, (r.undeliveredPct ?? 0) * 100));
+              const varCls =
+                r.paceVarianceCombinedPct === null
+                  ? 'text-slate-400'
+                  : r.paceVarianceCombinedPct >= 0
+                    ? 'text-emerald-600'
+                    : r.paceVarianceCombinedPct >= -0.1
+                      ? 'text-amber-600'
+                      : 'text-rose-600';
+              return (
+                <div
+                  key={r.key}
+                  role={onSelectRow ? 'button' : undefined}
+                  tabIndex={onSelectRow ? 0 : undefined}
+                  onClick={() => onSelectRow?.(r.key)}
+                  onKeyDown={(e) => {
+                    if (onSelectRow && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      onSelectRow(r.key);
+                    }
+                  }}
+                  className={`px-3 py-3 ${onSelectRow ? 'cursor-pointer active:bg-blue-50/50' : ''}`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate text-[13px] font-semibold leading-tight text-slate-900">{r.label}</div>
+                      {r.sublabel && (
+                        <div className="mt-0.5 truncate text-[10px] leading-tight text-slate-400">
+                          {r.sublabel} {r.brand ? `· ${r.brand}` : ''}
+                        </div>
+                      )}
+                    </div>
+                    <span
+                      className={`shrink-0 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}
+                    >
+                      {badge.label}
+                    </span>
+                  </div>
+
+                  {r.targetNsi > 0 && (
+                    <div className="mt-2">
+                      <div className="flex h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-full bg-blue-500" style={{ width: `${actualW}%` }} />
+                        <div className="h-full bg-amber-400" style={{ width: `${undelW}%` }} />
+                      </div>
+                      <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500">
+                        <span>
+                          Act {formatPct(r.actualAchPct)} · Comb{' '}
+                          <strong className="text-blue-700">{formatPct(r.combinedAchPct)}</strong>
+                        </span>
+                        <span className={`font-semibold ${varCls}`}>{formatSignedPp(r.paceVarianceCombinedPct)}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  <dl className="mt-2.5 grid grid-cols-3 gap-x-2 gap-y-2 text-[11px]">
+                    <MobileStat label="Sales NSI" value={formatBdtCompact(r.salesNsi)} strong />
+                    <MobileStat
+                      label="Undel. NSI"
+                      value={r.undeliveredNsi > 0 ? formatBdtCompact(r.undeliveredNsi) : '—'}
+                      tone="amber"
+                    />
+                    <MobileStat label="Total Exp." value={formatBdtCompact(r.totalExpectedNsi)} strong />
+                    <MobileStat label="Target" value={r.targetNsi > 0 ? formatBdtCompact(r.targetNsi) : '—'} />
+                    <MobileStat label="Proj. EOM" value={formatBdtCompact(r.projectedEomCombinedNsi)} />
+                    <MobileStat
+                      label="RDR After"
+                      value={r.rdrAfterUndelivered !== null ? `${formatBdtCompact(r.rdrAfterUndelivered)}/d` : '—'}
+                      tone="indigo"
+                    />
+                    <MobileStat label="Sales QTY" value={formatNumberCompact(r.salesQty)} />
+                    <MobileStat
+                      label="vs Prior MTD"
+                      value={formatSignedPct(r.momVsPriorMtdPct)}
+                      tone={
+                        r.momVsPriorMtdPct === null ? 'muted' : r.momVsPriorMtdPct >= 0 ? 'emerald' : 'rose'
+                      }
+                    />
+                  </dl>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      <div className={`hidden md:block overflow-auto bi-scroll ${maxHeightClass}`}>
         <table className="min-w-full border-collapse text-xs">
           <thead className="sticky top-0 z-10 bg-slate-50 text-slate-500 border-b border-slate-200">
             <tr>

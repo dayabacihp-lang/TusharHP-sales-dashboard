@@ -12,6 +12,7 @@ import {
 import type { DimensionBreakdownRow, TimePaceContext } from '../types/data';
 import { BreakdownTable } from './BreakdownTable';
 import { formatBdtCompact, formatBdtFull } from '../lib/formatters';
+import { useIsMobile } from '../lib/useIsMobile';
 
 interface BrandsSkusTabProps {
   brandRows: DimensionBreakdownRow[];
@@ -29,9 +30,11 @@ export const BrandsSkusTab: React.FC<BrandsSkusTabProps> = ({
   onSelectSku,
 }) => {
   const [subView, setSubView] = useState<'brand' | 'sku'>('brand');
+  const isMobile = useIsMobile();
+  const nameLimit = isMobile ? 14 : 22;
 
   const chartData = (subView === 'brand' ? brandRows : skuRows).slice(0, 10).map((r) => ({
-    name: r.label.length > 22 ? `${r.label.slice(0, 21)}…` : r.label,
+    name: r.label.length > nameLimit ? `${r.label.slice(0, nameLimit - 1)}…` : r.label,
     fullName: r.label,
     Sales: Math.round(r.salesNsi),
     Undelivered: Math.round(r.undeliveredNsi),
@@ -45,7 +48,7 @@ export const BrandsSkusTab: React.FC<BrandsSkusTabProps> = ({
         <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
           <button
             onClick={() => setSubView('brand')}
-            className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition-all ${
+            className={`rounded-lg px-3 sm:px-4 py-1.5 text-xs font-semibold transition-all ${
               subView === 'brand'
                 ? 'bg-slate-900 text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
@@ -55,7 +58,7 @@ export const BrandsSkusTab: React.FC<BrandsSkusTabProps> = ({
           </button>
           <button
             onClick={() => setSubView('sku')}
-            className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition-all ${
+            className={`rounded-lg px-3 sm:px-4 py-1.5 text-xs font-semibold transition-all ${
               subView === 'sku'
                 ? 'bg-slate-900 text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
@@ -79,7 +82,7 @@ export const BrandsSkusTab: React.FC<BrandsSkusTabProps> = ({
             Ranked by Total Expected NSI ({pace.yearMonth})
           </p>
         </div>
-        <div className="h-[320px] w-full">
+        <div className="h-[340px] sm:h-[320px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={chartData}
@@ -97,7 +100,7 @@ export const BrandsSkusTab: React.FC<BrandsSkusTabProps> = ({
               <YAxis
                 type="category"
                 dataKey="name"
-                width={window.innerWidth < 640 ? 104 : 158}
+                width={isMobile ? 100 : 158}
                 tick={{ fontSize: 11, fill: '#334155', fontWeight: 500 }}
                 tickLine={false}
                 axisLine={false}

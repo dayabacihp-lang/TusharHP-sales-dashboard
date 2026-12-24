@@ -15,6 +15,7 @@ import { Award, CalendarRange, TrendingUp, ArrowRightLeft } from 'lucide-react';
 import type { MonthlyTrendPoint } from '../lib/metrics';
 import { computeYtdSummary } from '../lib/metrics';
 import { KpiCard } from './KpiCard';
+import { useIsMobile } from '../lib/useIsMobile';
 import {
   formatBdtCompact,
   formatBdtFull,
@@ -45,6 +46,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
   filterSummary,
 }) => {
   const [ytdMode, setYtdMode] = useState<'FY' | 'CY'>('FY');
+  const isMobile = useIsMobile();
   const ytd = computeYtdSummary(trend, ytdMode);
 
   const closedMonths = trend.filter((p) => !p.isCurrentMtd);
@@ -182,7 +184,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
         </div>
         <div className="h-[280px] sm:h-[360px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={chartData} margin={{ top: 10, right: 16, left: 0, bottom: 10 }}>
+            <ComposedChart data={chartData} margin={{ top: 10, right: isMobile ? 4 : 16, left: 0, bottom: 10 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
               <XAxis
                 dataKey="label"
@@ -199,11 +201,12 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                 tick={{ fontSize: 11, fill: '#64748b' }}
                 tickLine={false}
                 axisLine={false}
-                width={58}
+                width={isMobile ? 44 : 58}
               />
               <YAxis
                 yAxisId="right"
                 orientation="right"
+                hide={isMobile}
                 tickFormatter={(v) => `${v}%`}
                 tick={{ fontSize: 11, fill: '#059669' }}
                 tickLine={false}
