@@ -283,7 +283,7 @@ function groupedBrandKeys(value) {
   return [key];
 }
 
-function buildSetupViews(wb, mtdSnapshot, allowMissingSheets = false) {
+function buildSetupViews(wb, mtdSnapshot) {
   const requiredSheets = [
     'Account Wise Tgt Vs Ach',
     'Brand Wise',
@@ -294,16 +294,6 @@ function buildSetupViews(wb, mtdSnapshot, allowMissingSheets = false) {
   );
   const missingSheets = requiredSheets.filter((name) => !sheetNames[name]);
   if (missingSheets.length) {
-    if (allowMissingSheets) {
-      return {
-        accountWiseTargets: [],
-        accountWiseTargetTotalBdt: 0,
-        brandWiseTargets: [],
-        accountWiseCollection: [],
-        matchingDiagnostics: [],
-        setupSheetNames: {},
-      };
-    }
     throw new Error(`Target_Setup.xlsx is missing required sheets: ${missingSheets.join(', ')}`);
   }
 
@@ -721,124 +711,12 @@ function processHistory() {
   return snapshot;
 }
 
-function buildBaselineTargets(historySnapshot, targetMonth) {
-  const recentMonths = historySnapshot.months.slice(-3);
-  const count = Math.max(1, recentMonths.length);
-  const uplift = 1.05; // +5% baseline growth over recent 3-month average
-
-  const avgTotalNsi = recentMonths.reduce((s, m) => s + m.totalNsi, 0) / count;
-  const avgTotalQty = recentMonths.reduce((s, m) => s + m.totalQty, 0) / count;
-  const avgTotalTp = recentMonths.reduce((s, m) => s + m.totalTp, 0) / count;
-
-  const roundNice = (v, step = 10000) => Math.max(step, Math.round((v * uplift) / step) * step);
-
-  const rows = [
-    {
-      Month: targetMonth,
-      'Party Name': 'ALL',
-      Brand: 'ALL',
-      SKU: 'ALL',
-      Target_QTY: Math.round((avgTotalQty * uplift) / 100) * 100,
-      Target_NSI: roundNice(avgTotalNsi, 100000),
-      Target_TP: roundNice(avgTotalTp, 100000),
-    },
-  ];
-
-  // Top 12 parties by recent 3-month average NSI
-  const partyTotals = {};
-  for (const m of recentMonths) {
-    for (const [p, v] of Object.entries(m.byParty)) {
-      if (!partyTotals[p]) partyTotals[p] = { qty: 0, nsi: 0, tp: 0 };
-      partyTotals[p].qty += v.qty / count;
-      partyTotals[p].nsi += v.nsi / count;
-      partyTotals[p].tp += v.tp / count;
-    }
-  }
-  const topParties = Object.entries(partyTotals)
-    .sort((a, b) => b[1].nsi - a[1].nsi)
-    .slice(0, 12);
-
-  for (const [party, val] of topParties) {
-    rows.push({
-      Month: targetMonth,
-      'Party Name': party,
-      Brand: 'ALL',
-      SKU: 'ALL',
-      Target_QTY: Math.round((val.qty * uplift) / 10) * 10,
-      Target_NSI: roundNice(val.nsi, 10000),
-      Target_TP: roundNice(val.tp, 10000),
-    });
-  }
-
-  // Top 10 brands by recent 3-month average NSI
-  const brandTotals = {};
-  for (const m of recentMonths) {
-    for (const [br, v] of Object.entries(m.byBrand)) {
-      if (!brandTotals[br]) brandTotals[br] = { qty: 0, nsi: 0, tp: 0 };
-      brandTotals[br].qty += v.qty / count;
-      brandTotals[br].nsi += v.nsi / count;
-      brandTotals[br].tp += v.tp / count;
-    }
-  }
-  const topBrands = Object.entries(brandTotals)
-    .sort((a, b) => b[1].nsi - a[1].nsi)
-    .slice(0, 10);
-
-  for (const [brand, val] of topBrands) {
-    if (val.nsi <= 0) continue;
-    rows.push({
-      Month: targetMonth,
-      'Party Name': 'ALL',
-      Brand: brand,
-      SKU: 'ALL',
-      Target_QTY: Math.round((val.qty * uplift) / 10) * 10,
-      Target_NSI: roundNice(val.nsi, 10000),
-      Target_TP: roundNice(val.tp, 10000),
-    });
-  }
-
-  return rows;
-}
-
-function processTargets(historySnapshot, mtdSnapshot) {
-  let shouldScaffold = !fs.existsSync(TARGET_SETUP_PATH);
-  let wb = null;
-  let targetsSheet = null;
-
-  if (!shouldScaffold) {
-    wb = readWorkbookSafe(TARGET_SETUP_PATH);
-    targetsSheet = findSheet(wb, ['Targets', 'Target']);
-  }
-
-  let isScaffoldedBaseline = false;
-  let note = targetsSheet
+function processTargets(mtdSnapshot) {
+  const wb = readWorkbookSafe(TARGET_SETUP_PATH);
+  const targetsSheet = findSheet(wb, ['Targets', 'Target']);
+  const note = targetsSheet
     ? 'Loaded from Target_Setup.xlsx ("Targets" sheet).'
     : 'Legacy "Targets" sheet not present; PREVIEW monthly target uses "Account Wise Tgt Vs Ach".';
-
-  if (shouldScaffold) {
-    console.log('Scaffolding Target_Setup.xlsx (sheet: "Targets") with editable baseline targets...');
-    const sheetRows = buildBaselineTargets(historySnapshot, mtdSnapshot.month);
-    const newWb = XLSX.utils.book_new();
-    const ws = XLSX.utils.json_to_sheet(sheetRows, {
-      header: ['Month', 'Party Name', 'Brand', 'SKU', 'Target_QTY', 'Target_NSI', 'Target_TP'],
-    });
-    ws['!cols'] = [
-      { wch: 12 },
-      { wch: 24 },
-      { wch: 26 },
-      { wch: 12 },
-      { wch: 14 },
-      { wch: 16 },
-      { wch: 16 },
-    ];
-    XLSX.utils.book_append_sheet(newWb, ws, 'Targets');
-    XLSX.writeFile(newWb, TARGET_SETUP_PATH);
-    wb = readWorkbookSafe(TARGET_SETUP_PATH);
-    targetsSheet = findSheet(wb, ['Targets', 'Target']);
-    isScaffoldedBaseline = true;
-    note =
-      'Baseline Targets sheet scaffolded automatically from recent 3-month average run rate × 1.05 (+5%). Edit Target_Setup.xlsx directly or upload an updated file in the app.';
-  }
 
   const targets = [];
   if (targetsSheet) {
@@ -871,10 +749,10 @@ function processTargets(historySnapshot, mtdSnapshot) {
     generatedAt: new Date().toISOString(),
     sourceFile: 'Target_Setup.xlsx',
     sheetName: targetsSheet ?? 'Not present',
-    isScaffoldedBaseline,
+    isScaffoldedBaseline: false,
     note,
     targets,
-    ...buildSetupViews(wb, mtdSnapshot, isScaffoldedBaseline),
+    ...buildSetupViews(wb, mtdSnapshot),
   };
 
   fs.writeFileSync(path.join(DATA_DIR, 'targets-snapshot.json'), JSON.stringify(snapshot, null, 2));
@@ -884,6 +762,6 @@ function processTargets(historySnapshot, mtdSnapshot) {
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const mtd = processMtd();
-const history = processHistory();
-processTargets(history, mtd);
+processHistory();
+processTargets(mtd);
 console.log('Done! All JSON snapshots generated in public/data/.');

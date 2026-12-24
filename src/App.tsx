@@ -28,6 +28,7 @@ import {
   getPriorMtdValue,
   resolveTarget,
 } from './lib/metrics';
+import { normalizePartyName } from './lib/columnMapper';
 import { formatPct } from './lib/formatters';
 import { OverviewTab } from './components/OverviewTab';
 import { PartiesTab } from './components/PartiesTab';
@@ -179,28 +180,49 @@ export default function App() {
   }, [mtd, partyFilter, brandFilter, skuFilter, q]);
 
   const targetList = targets?.targets ?? [];
+  const accountWiseTargets = targets?.accountWiseTargets ?? [];
+  const selectedAccountWiseTargets = useMemo(() => {
+    if (partyFilter === 'ALL') return accountWiseTargets;
+    const selectedParty = normalizePartyName(partyFilter);
+    return accountWiseTargets.filter(
+      (row) => normalizePartyName(row.partyName) === selectedParty
+    );
+  }, [accountWiseTargets, partyFilter]);
   const accountWiseTargetNsi = useMemo(() => {
-    const accountTargets = targets?.accountWiseTargets ?? [];
-    if (accountTargets.length === 0) return null;
-    const snapshotTotal = targets?.accountWiseTargetTotalBdt;
-    return typeof snapshotTotal === 'number' && Number.isFinite(snapshotTotal)
-      ? snapshotTotal
-      : accountTargets.reduce((total, row) => total + row.targetBdt, 0);
-  }, [targets]);
+    if (partyFilter === 'ALL') {
+      const snapshotTotal = targets?.accountWiseTargetTotalBdt;
+      if (typeof snapshotTotal === 'number' && Number.isFinite(snapshotTotal)) {
+        return snapshotTotal;
+      }
+    }
+    return selectedAccountWiseTargets.reduce((total, row) => total + row.targetBdt, 0);
+  }, [targets, partyFilter, selectedAccountWiseTargets]);
   const activeTarget = useMemo(
     () => {
       const resolved = resolveTarget(targetList, pace.yearMonth, partyFilter, brandFilter, skuFilter);
-      if (
-        accountWiseTargetNsi !== null &&
-        partyFilter === 'ALL' &&
-        brandFilter === 'ALL' &&
-        skuFilter === 'ALL'
-      ) {
-        return { ...resolved, targetNsi: accountWiseTargetNsi, source: 'global_all' as const };
-      }
-      return resolved;
+      const hasAccountWiseTarget =
+        accountWiseTargets.length > 0 &&
+        (partyFilter === 'ALL' || selectedAccountWiseTargets.length > 0);
+      return {
+        ...resolved,
+        targetNsi: hasAccountWiseTarget ? accountWiseTargetNsi : 0,
+        source: hasAccountWiseTarget
+          ? partyFilter === 'ALL'
+            ? ('global_all' as const)
+            : ('exact' as const)
+          : ('none' as const),
+      };
     },
-    [targetList, pace.yearMonth, partyFilter, brandFilter, skuFilter, accountWiseTargetNsi]
+    [
+      targetList,
+      pace.yearMonth,
+      partyFilter,
+      brandFilter,
+      skuFilter,
+      accountWiseTargets,
+      selectedAccountWiseTargets,
+      accountWiseTargetNsi,
+    ]
   );
 
   const metrics = useMemo(

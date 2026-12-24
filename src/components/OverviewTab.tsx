@@ -46,10 +46,10 @@ interface OverviewTabProps {
 }
 
 const TARGET_SOURCE_LABEL: Record<CollaborationMetrics['targetSource'], string> = {
-  exact: 'Exact Match',
+  exact: 'Account Wise',
   party_wildcard: 'Party=ALL',
   brand_wildcard: 'Brand=ALL',
-  global_all: 'ALL Wildcard',
+  global_all: 'Account Wise Total',
   aggregated: 'Sum of Targets',
   none: 'No Target',
 };
@@ -174,9 +174,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           icon={<Target className="h-4 w-4" />}
           badge={{ text: TARGET_SOURCE_LABEL[metrics.targetSource], tone: 'neutral' }}
           subtitle={
-            metrics.targetQty > 0
-              ? `Tgt QTY: ${formatNumberFull(metrics.targetQty)} · Tgt TP: ${formatBdtCompact(metrics.targetTp)}`
-              : 'Add targets in Target_Setup.xlsx'
+            metrics.targetNsi > 0
+              ? 'Source: Account Wise Tgt Vs Ach'
+              : 'Add targets to Account Wise Tgt Vs Ach'
           }
           footer={
             <span>

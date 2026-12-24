@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
-import * as XLSX from 'xlsx';
 import {
   CheckCircle2,
-  Download,
   Info,
   Plus,
   Search,
@@ -182,7 +180,7 @@ export const TargetsMappingTab: React.FC<TargetsMappingTabProps> = ({
     onUpdateTargets({
       ...targetsSnapshot,
       isScaffoldedBaseline: false,
-      note: 'Modified live in browser. Click "Export Target_Setup.xlsx" to save back to disk.',
+      note: 'Modified in browser only; source workbooks remain unchanged.',
       targets: [form, ...targetsSnapshot.targets],
     });
     setForm((prev) => ({ ...prev, targetQty: 0, targetNsi: 0, targetTp: 0 }));
@@ -194,33 +192,6 @@ export const TargetsMappingTab: React.FC<TargetsMappingTabProps> = ({
       isScaffoldedBaseline: false,
       targets: targetsSnapshot.targets.filter((_, i) => i !== idx),
     });
-  };
-
-  const handleExportWorkbook = () => {
-    const rows = targetsSnapshot.targets.map((t) => ({
-      Month: t.month,
-      'Party Name': t.partyName,
-      Brand: t.brand,
-      SKU: t.sku,
-      Target_QTY: t.targetQty,
-      Target_NSI: t.targetNsi,
-      Target_TP: t.targetTp,
-    }));
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.json_to_sheet(rows, {
-      header: ['Month', 'Party Name', 'Brand', 'SKU', 'Target_QTY', 'Target_NSI', 'Target_TP'],
-    });
-    ws['!cols'] = [
-      { wch: 12 },
-      { wch: 24 },
-      { wch: 26 },
-      { wch: 14 },
-      { wch: 14 },
-      { wch: 16 },
-      { wch: 16 },
-    ];
-    XLSX.utils.book_append_sheet(wb, ws, 'Targets');
-    XLSX.writeFile(wb, 'Target_Setup.xlsx');
   };
 
   return (
@@ -375,13 +346,6 @@ export const TargetsMappingTab: React.FC<TargetsMappingTabProps> = ({
             <p className="mt-0.5 opacity-85">{targetsSnapshot.note}</p>
           </div>
         </div>
-        <button
-          onClick={handleExportWorkbook}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
-        >
-          <Download className="h-3.5 w-3.5" />
-          Export Target_Setup.xlsx
-        </button>
       </div>
 
       {/* Add Target Rule Form */}
