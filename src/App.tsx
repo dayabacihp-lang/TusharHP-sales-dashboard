@@ -181,6 +181,19 @@ export default function App() {
 
   const targetList = targets?.targets ?? [];
   const accountWiseTargets = targets?.accountWiseTargets ?? [];
+  const accountWisePartyTargetRows = useMemo(
+    () =>
+      accountWiseTargets.map((row) => ({
+        month: 'ALL',
+        partyName: normalizePartyName(row.partyName),
+        brand: 'ALL',
+        sku: 'ALL',
+        targetQty: 0,
+        targetNsi: row.targetBdt,
+        targetTp: 0,
+      })),
+    [accountWiseTargets]
+  );
   const selectedAccountWiseTargets = useMemo(() => {
     if (partyFilter === 'ALL') return accountWiseTargets;
     const selectedParty = normalizePartyName(partyFilter);
@@ -243,13 +256,20 @@ export default function App() {
         'party',
         filteredSales,
         filteredUndelivered,
-        targetList,
+        accountWisePartyTargetRows,
         pace,
         priorMonth,
         partyFilter,
-        brandFilter
+        'ALL'
       ),
-    [filteredSales, filteredUndelivered, targetList, pace, priorMonth, partyFilter, brandFilter]
+    [
+      filteredSales,
+      filteredUndelivered,
+      accountWisePartyTargetRows,
+      pace,
+      priorMonth,
+      partyFilter,
+    ]
   );
 
   const brandRows = useMemo(

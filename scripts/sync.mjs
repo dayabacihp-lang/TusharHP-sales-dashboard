@@ -51,12 +51,31 @@ if (
 ) {
   throw new Error('A snapshot came out empty. Nothing was published.');
 }
+if (
+  targets.accountWiseTargets.length === 0 ||
+  targets.accountWiseTargets.some(
+    (row) =>
+      typeof row.partyName !== 'string' ||
+      !row.partyName.trim() ||
+      typeof row.targetBdt !== 'number' ||
+      !Number.isFinite(row.targetBdt)
+  )
+) {
+  throw new Error('Account Wise Tgt Vs Ach target rows are missing or invalid.');
+}
+const accountDiagnosticNames = new Set(
+  targets.matchingDiagnostics
+    .filter((row) => row.dimension === 'account')
+    .map((row) => row.name)
+);
+if (targets.accountWiseTargets.some((row) => !accountDiagnosticNames.has(row.partyName))) {
+  throw new Error('An Account Wise Tgt Vs Ach account is missing from matching/gap diagnostics.');
+}
 const accountWiseTargetTotalBdt = targets.accountWiseTargets.reduce(
   (total, row) => total + Number(row.targetBdt),
   0
 );
 if (
-  targets.accountWiseTargets.length === 0 ||
   !Number.isFinite(targets.accountWiseTargetTotalBdt) ||
   Math.abs(accountWiseTargetTotalBdt - targets.accountWiseTargetTotalBdt) > 0.01
 ) {

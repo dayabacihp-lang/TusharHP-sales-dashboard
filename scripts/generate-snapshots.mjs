@@ -330,7 +330,9 @@ function buildSetupViews(wb, mtdSnapshot) {
 
   const accountLatest = new Map();
   for (const row of rowsFrom('Account Wise Tgt Vs Ach')) {
-    const partyName = String(findValue(row, ['Party Name', 'Account', 'Customer Name']) ?? '').trim();
+    const partyName = String(
+      findValue(row, ['Party Name', 'Party Name/Key Account', 'Key Account', 'Account', 'Customer Name']) ?? ''
+    ).trim();
     if (!partyName || !excludeTotal(partyName)) continue;
     const rawTarget = findValue(row, ['December Target', 'Target']);
     const scale = Math.abs(parseNumber(rawTarget)) >= 10000 ? 1 : 1000000;
@@ -397,7 +399,9 @@ function buildSetupViews(wb, mtdSnapshot) {
 
   const accountWiseCollection = rowsFrom('Account Wise Collection')
     .map((row) => ({
-      partyName: String(findValue(row, ['Party Name', 'Account', 'Customer Name']) ?? '').trim(),
+      partyName: String(
+        findValue(row, ['Party Name', 'Party Name/Key Account', 'Key Account', 'Account', 'Customer Name']) ?? ''
+      ).trim(),
       collectionBdt: (() => {
         const value = findValue(row, ['Collection Till Date', 'Collection']);
         return value == null || value === '' ? null : parseNumber(value);
