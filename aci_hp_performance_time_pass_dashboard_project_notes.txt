@@ -1,0 +1,121 @@
+ACI HP PERFORMANCE & TIME PASS_TUSHAR — COMPLETE PROJECT MEMORY
+==============================================================
+
+Live Dashboard URL : https://tusharhp-sales-dashboard.dayabacihp.workers.dev
+GitHub Repository  : dayabacihp-lang/TusharHP-sales-dashboard (Private)
+Local Workspace    : E:\Dashbord
+Timezone           : Asia/Dhaka
+Last Updated       : December 24, 2026
+
+--------------------------------------------------------------
+1. ORIGINAL GOAL & STRICT SCOPE
+--------------------------------------------------------------
+- Build a real-time Key Accounts sales performance and target Time-Pass dashboard for daily management tracking.
+- Access the dashboard 24/7 via a live PC & mobile HTTPS link updated every morning via a single PC command: npm run sync
+- Strictly excluded views: PO Value, PO fill rate, order funnels, and delivery pipeline/aging views.
+
+--------------------------------------------------------------
+2. TECH STACK & HOSTING
+--------------------------------------------------------------
+- Frontend         : React + Vite + Tailwind CSS + Recharts + SheetJS (xlsx)
+- Editor & AI Tool : Visual Studio Code (signed in with GitHub account dayabacihp-lang) using GitHub Copilot Chat (Agent mode)
+- Version Control  : Git + private GitHub repository (main branch)
+- Hosting          : Cloudflare Workers & Pages (auto-deploys on push to main)
+- Sync Automation  : scripts/sync.mjs reads local Excel workbooks, converts data to JSON snapshots in public/data/, commits, and pushes to GitHub.
+
+--------------------------------------------------------------
+3. DATA SOURCES (E:\Dashbord)
+--------------------------------------------------------------
+1) Till Date.xlsx (updated every morning)
+   - Sheet: Sales Till Date (QTY, NSI, TP)
+   - Sheet: Undelivered Till Date
+
+2) Sales Data_July'2025 to Nov'2026/
+   - Historical Excel files powering YTD, MoM, and historical MTD comparisons.
+
+3) Target_Setup.xlsx
+   - Sheet: Account Wise Tgt Vs Ach
+     Fixed party-wise December targets (entered in Million, converted to BDT x 1,000,000).
+     Serves as the single source of truth for the PREVIEW tab Monthly Target (NSI) and Time-Pass calculations.
+   - Sheet: Brand Wise
+     Fixed brand-wise December targets and reference Till Date achievement (entered in Million, converted to BDT x 1,000,000).
+   - Sheet: Account Wise Collection
+     Daily party-wise collection history posted every morning.
+     Displayed strictly as a clean, searchable history panel (no collection-vs-target ratios or extra KPIs).
+   - Legacy "Targets" sheet is collapsed/retained only as fallback rules inside Targets & Mapping.
+
+Generated Snapshots (public/data/):
+- mtd-snapshot.json
+- history-snapshot.json
+- targets-snapshot.json
+
+--------------------------------------------------------------
+4. NAVIGATION TABS & KEY FEATURES
+--------------------------------------------------------------
+1) PREVIEW (renamed from Executive Pace)
+   - Live Asia/Dhaka Time-Pass collaboration banner (As of YYYY-MM-DD | Day X of Y | Z days remaining).
+   - Monthly Target (NSI) pulls directly from Account Wise Tgt Vs Ach in Target_Setup.xlsx.
+   - KPI summary cards: Sales Till Date (NSI), Undelivered Till Date (NSI), Total Expected NSI, Monthly Target (NSI), Pace Variance (vs Time), Projected EOM NSI, RDR (Before Undelivered), and RDR (After Undelivered).
+
+2) Key Accounts
+   - Party-level breakdown including Active Accounts, On Pace, Watch, and Behind Pace summary counts.
+
+3) Brands & SKUs
+   - Brand and SKU performance views.
+
+4) Historical (YTD & MoM)
+   - Multi-month and year-to-date comparisons from historical Excel files.
+
+5) Targets & Mapping
+   - Mirrors PREVIEW styling (Time-Pass progress bar, Cr/BDT formatting, no Taka symbol).
+   - Account Wise Tgt Vs Ach & Brand Wise views pairing fixed December targets with dynamic Sales and Undelivered from Till Date.xlsx.
+   - Account Wise Collection history panel/table (filterable by account/search; blank workbook values display as "—").
+   - Name Matching & Gap Diagnostics: Normalized matching (trim, collapse inner spaces, case-insensitive, alias support) flagging unmatched Account/Party or Brand names and exact variance gaps against Till Date.xlsx.
+   - Legacy Targets rule tools collapsed underneath.
+
+--------------------------------------------------------------
+5. CHRONOLOGICAL CHANGE LOG
+--------------------------------------------------------------
+Initial Build & Deployment
+- Built React + Vite + Tailwind + Recharts + SheetJS dashboard in E:\Dashbord.
+- Connected private GitHub repo (dayabacihp-lang/TusharHP-sales-dashboard) and deployed 24/7 on Cloudflare Workers & Pages.
+- Verified end-to-end morning npm run sync pipeline.
+
+Dec 22, 2026 — Branding, Wording & Formatting
+- Renamed dashboard & browser title to: ACI HP Performance & Time Pass_Tushar
+- Replaced all occurrences of "Time-Pace" / "Time -Pace" with "Time-Pass".
+- Renamed "Executive Pace" tab/title to "PREVIEW".
+- Removed all Taka currency symbols globally (values display in Cr or plain numbers/QTY).
+- Updated As-of date logic (scripts/sync.mjs and src/) to always use today's live Asia/Dhaka calendar date instead of the latest transaction date inside Till Date.xlsx.
+
+Dec 23, 2026 — Target Setup, Collection History & Gap Checks
+- Added support for three Target_Setup.xlsx sheets: Account Wise Tgt Vs Ach, Brand Wise, and Account Wise Collection.
+- Converted Million-scale target values to BDT (x 1,000,000).
+- Wired TargetsMappingTab.tsx to display the new sections as the default view (bypassing browser cache for /data/targets-snapshot.json) with 30 accounts, 20 brands, 40 collection rows, and 50 matching diagnostics.
+- Switched PREVIEW tab Monthly Target (NSI) and Time-Pass math to read exclusively from Account Wise Tgt Vs Ach.
+- Committed and pushed all UI updates (5c156e3..0c73272 and subsequent target-source commit) live to Cloudflare.
+
+--------------------------------------------------------------
+6. DAILY MORNING ROUTINE
+--------------------------------------------------------------
+1. Update and save E:\Dashbord\Till Date.xlsx (Sales Till Date & Undelivered Till Date sheets).
+2. Update and save E:\Dashbord\Target_Setup.xlsx (Account Wise Collection daily history, and targets only when revised).
+3. Open Command Prompt (cmd) inside E:\Dashbord and run:
+   npm run sync
+4. Wait 1-2 minutes for Cloudflare to automatically update:
+   https://tusharhp-sales-dashboard.dayabacihp.workers.dev
+   (Press Ctrl + F5 on PC if cached.)
+
+When making code/UI changes in VS Code:
+   git add .
+   git commit -m "Describe your change"
+   git push
+
+--------------------------------------------------------------
+7. PENDING / OPTIONAL CLEANUP ITEMS
+--------------------------------------------------------------
+- Unused GitHub Action: .github/workflows/deploy.yml triggers failed-run emails on git push. Delete it on GitHub and run "git pull --rebase" in E:\Dashbord to stop emails without affecting Cloudflare.
+- Terminal success message: scripts/sync.mjs can be updated so the final printed line references Cloudflare instead of GitHub Actions.
+- Blank Collection Values: Fill in daily values inside Target_Setup.xlsx -> Account Wise Collection so the dashboard replaces "—" placeholders with live history.
+- Name Matching Diagnostics: Review the 50 matching diagnostics on Targets & Mapping to resolve any spelling mismatches or rounding/credit-note gaps.
+- Future Visual Furnishing (Optional): Color palette tweaks, graph/chart style upgrades, panel label refinements, and mobile layout polish.
