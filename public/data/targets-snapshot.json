@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-24T12:23:23.573Z",
+  "generatedAt": "2026-12-24T12:42:57.796Z",
   "sourceFile": "Target_Setup.xlsx",
   "sheetName": "Targets",
-  "isScaffoldedBaseline": true,
-  "note": "Baseline Targets sheet scaffolded automatically from recent 3-month average run rate × 1.05 (+5%). Edit Target_Setup.xlsx directly or upload an updated file in the app.",
+  "isScaffoldedBaseline": false,
+  "note": "Loaded from Target_Setup.xlsx (\"Targets\" sheet).",
   "targets": [
     {
       "month": "2026-12",
@@ -213,10 +213,1218 @@
       "targetTp": 50000
     }
   ],
-  "accountWiseTargets": [],
-  "accountWiseTargetTotalBdt": 0,
-  "brandWiseTargets": [],
-  "accountWiseCollection": [],
-  "matchingDiagnostics": [],
-  "setupSheetNames": {}
+  "accountWiseTargets": [
+    {
+      "partyName": "Shwapno",
+      "targetBdt": 19000000.4424332,
+      "referenceAchievementBdt": 5566068.949999987,
+      "salesBdt": 5566068.95,
+      "undeliveredBdt": 16846699.7,
+      "creditNoteBdt": -17627.71,
+      "matched": true
+    },
+    {
+      "partyName": "Meena Bazar",
+      "targetBdt": 1500000.110480706,
+      "referenceAchievementBdt": 130872.3899999999,
+      "salesBdt": 130872.39,
+      "undeliveredBdt": 430246.02,
+      "creditNoteBdt": -27927.26,
+      "matched": true
+    },
+    {
+      "partyName": "RFL Best Buy",
+      "targetBdt": 4000000.521186941,
+      "referenceAchievementBdt": 5095464.180000006,
+      "salesBdt": 5095464.18,
+      "undeliveredBdt": 913378.98,
+      "creditNoteBdt": -717.39,
+      "matched": true
+    },
+    {
+      "partyName": "CSD",
+      "targetBdt": 2000000.423874972,
+      "referenceAchievementBdt": 395692.4499999999,
+      "salesBdt": 395692.45,
+      "undeliveredBdt": 257065.08,
+      "creditNoteBdt": -4096.29,
+      "matched": true
+    },
+    {
+      "partyName": "Daily Shopping",
+      "targetBdt": 1500000,
+      "referenceAchievementBdt": 652902.1099999988,
+      "salesBdt": 652902.11,
+      "undeliveredBdt": 122734.3,
+      "creditNoteBdt": -9618.2,
+      "matched": true
+    },
+    {
+      "partyName": "Apon Family Mart",
+      "targetBdt": 600000,
+      "referenceAchievementBdt": 369741.8199999999,
+      "salesBdt": 369741.82,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": -89,
+      "matched": true
+    },
+    {
+      "partyName": "Unimart",
+      "targetBdt": 1000000,
+      "referenceAchievementBdt": 165224.12,
+      "salesBdt": 165224.12,
+      "undeliveredBdt": 245821.77,
+      "creditNoteBdt": -6085.32,
+      "matched": true
+    },
+    {
+      "partyName": "Prince Bazar",
+      "targetBdt": 700000,
+      "referenceAchievementBdt": 171557.05,
+      "salesBdt": 171557.05,
+      "undeliveredBdt": 73762.93,
+      "creditNoteBdt": -4168.61,
+      "matched": true
+    },
+    {
+      "partyName": "Asmi Super Shop",
+      "targetBdt": 99999.99999999999,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 4590,
+      "creditNoteBdt": 0,
+      "matched": true
+    },
+    {
+      "partyName": "BD Air Force",
+      "targetBdt": 53154.19999999999,
+      "referenceAchievementBdt": 67340.07,
+      "salesBdt": 67340.07,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": true
+    },
+    {
+      "partyName": "Utshab Super Market",
+      "targetBdt": 105140,
+      "referenceAchievementBdt": 56006.36,
+      "salesBdt": 56006.36,
+      "undeliveredBdt": 49557.9,
+      "creditNoteBdt": 0,
+      "matched": true
+    },
+    {
+      "partyName": "Genius",
+      "targetBdt": 3154.2,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": false
+    },
+    {
+      "partyName": "The Basket Limited",
+      "targetBdt": 48447.817181349434,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": false
+    },
+    {
+      "partyName": "Smart Big Bazar",
+      "targetBdt": 13154.199999999999,
+      "referenceAchievementBdt": 9816,
+      "salesBdt": 9816,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": true
+    },
+    {
+      "partyName": "Aster Pharmacy",
+      "targetBdt": 9462.599999999999,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": false
+    },
+    {
+      "partyName": "Akij Lifecare",
+      "targetBdt": 95083.24306673593,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": false
+    },
+    {
+      "partyName": "Masala Bazar",
+      "targetBdt": 15771,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": false
+    },
+    {
+      "partyName": "Trust Family Needs",
+      "targetBdt": 21028,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 28163.32,
+      "creditNoteBdt": 0,
+      "matched": true
+    },
+    {
+      "partyName": "Bee",
+      "targetBdt": 3154.2,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 51626.27,
+      "creditNoteBdt": 0,
+      "matched": true
+    },
+    {
+      "partyName": "BRS Super Shop Ltd",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": false
+    },
+    {
+      "partyName": "Lavender",
+      "targetBdt": 21028,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 30933.6,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": true
+    },
+    {
+      "partyName": "Wholesale Club",
+      "targetBdt": 3154.2,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 46957.98,
+      "creditNoteBdt": 0,
+      "matched": true
+    },
+    {
+      "partyName": "Alfamart",
+      "targetBdt": 102076,
+      "referenceAchievementBdt": 38731.84,
+      "salesBdt": 38731.84,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": -1181.44,
+      "matched": true
+    },
+    {
+      "partyName": "Shop N Save",
+      "targetBdt": 12616.8,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": false
+    },
+    {
+      "partyName": "Carre Family",
+      "targetBdt": 21028,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": false
+    },
+    {
+      "partyName": "Nadia Pharma",
+      "targetBdt": 16822.4,
+      "referenceAchievementBdt": 383124.6799999999,
+      "salesBdt": 383124.68,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": true
+    },
+    {
+      "partyName": "Khulshi Mart",
+      "targetBdt": 52570,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": false
+    },
+    {
+      "partyName": "Seven Star Enterprise",
+      "targetBdt": 3154.2,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": false
+    },
+    {
+      "partyName": "Agora",
+      "targetBdt": 1000000.875854538,
+      "referenceAchievementBdt": -358426.6400000001,
+      "salesBdt": -358426.64,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": -358426.64,
+      "matched": true
+    },
+    {
+      "partyName": "UNMAPPED MODERN TRADE",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 1019018.5,
+      "salesBdt": 0,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": false
+    }
+  ],
+  "accountWiseTargetTotalBdt": 32000001.43,
+  "brandWiseTargets": [
+    {
+      "brandName": "Twinkle Pant Diaper",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 6984610.61,
+      "undeliveredBdt": 6305101.96,
+      "creditNoteBdt": -18738.44,
+      "matched": true
+    },
+    {
+      "brandName": "Twinkle Belt Diaper",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 724843.75,
+      "undeliveredBdt": 2101150.94,
+      "creditNoteBdt": -23027.14,
+      "matched": true
+    },
+    {
+      "brandName": "Baby Diaper",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 7709454.36,
+      "undeliveredBdt": 8406252.9,
+      "creditNoteBdt": -41765.58,
+      "matched": true
+    },
+    {
+      "brandName": "Twinkle Baby Feeder",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 33484.83,
+      "undeliveredBdt": 16041.9,
+      "creditNoteBdt": -5124.73,
+      "matched": true
+    },
+    {
+      "brandName": "Twinkle Feeder Nipple",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 2693.34,
+      "undeliveredBdt": 5966.62,
+      "creditNoteBdt": -48.68,
+      "matched": true
+    },
+    {
+      "brandName": "Baby Feeding Solutions",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 36178.17,
+      "undeliveredBdt": 22008.52,
+      "creditNoteBdt": -5173.41,
+      "matched": true
+    },
+    {
+      "brandName": "Twinkle Baby Wipes Jar",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 75530.35,
+      "undeliveredBdt": 207593.12,
+      "creditNoteBdt": -530.29,
+      "matched": true
+    },
+    {
+      "brandName": "Twinkle Baby Wipes Pouch",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 113900.01,
+      "undeliveredBdt": 236558.25,
+      "creditNoteBdt": -8481.47,
+      "matched": true
+    },
+    {
+      "brandName": "Baby Wipes",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 189430.36,
+      "undeliveredBdt": 444151.37,
+      "creditNoteBdt": -9011.76,
+      "matched": true
+    },
+    {
+      "brandName": "Freedom Intimate Wash",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 8938.85,
+      "undeliveredBdt": 8173.77,
+      "creditNoteBdt": -347.95,
+      "matched": true
+    },
+    {
+      "brandName": "Twinkle Baby soap",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 25725.01,
+      "undeliveredBdt": 24392.43,
+      "creditNoteBdt": -4537.19,
+      "matched": true
+    },
+    {
+      "brandName": "Freedom Hair Removal Cream",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 9109.02,
+      "undeliveredBdt": 28749.12,
+      "creditNoteBdt": -139.2,
+      "matched": true
+    },
+    {
+      "brandName": "Savlon Respect Adult Diaper",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 14243.44,
+      "undeliveredBdt": 16556.48,
+      "creditNoteBdt": -2800.16,
+      "matched": true
+    },
+    {
+      "brandName": "Angelina",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": -354.78,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": -354.78,
+      "matched": true
+    },
+    {
+      "brandName": "Super Dry Sanitary Napkin",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 0,
+      "undeliveredBdt": 0,
+      "creditNoteBdt": 0,
+      "matched": false
+    },
+    {
+      "brandName": "ACI Fruit Sal",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 1737.6,
+      "undeliveredBdt": 1299.84,
+      "creditNoteBdt": 0,
+      "matched": true
+    },
+    {
+      "brandName": "Freedom Belt Panty",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 93629.75,
+      "undeliveredBdt": 107616.94,
+      "creditNoteBdt": -3282.83,
+      "matched": true
+    },
+    {
+      "brandName": "Freedom Popular",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 3720.45,
+      "undeliveredBdt": 258,
+      "creditNoteBdt": -149.55,
+      "matched": true
+    },
+    {
+      "brandName": "Freedom Wings",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 5671321.65,
+      "undeliveredBdt": 10887062.37,
+      "creditNoteBdt": -362375.45,
+      "matched": true
+    },
+    {
+      "brandName": "Freedom Napkin",
+      "targetBdt": 0,
+      "referenceAchievementBdt": 0,
+      "salesBdt": 5768671.85,
+      "undeliveredBdt": 10994937.31,
+      "creditNoteBdt": -365807.83,
+      "matched": true
+    }
+  ],
+  "accountWiseCollection": [
+    {
+      "partyName": "Shwapno",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Meena Bazar",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "RFL Best Buy",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "CSD",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Daily Shopping",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Apon Family Mart",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Unimart",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Prince Bazar",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Asmi Super Shop",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "BD Air Force",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Utshab Super Market",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Genius",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "The Basket Limited",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Smart Big Bazar",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Aster Pharmacy",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Akij Lifecare",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Masala Bazar",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Trust Family Needs",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Bee",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "BRS Super Shop Ltd",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Lavender",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Wholesale Club",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Alfamart",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Shop N Save",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Carre Family",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Nadia Pharma",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Khulshi Mart",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Seven Star Enterprise",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "Agora",
+      "collectionBdt": null
+    },
+    {
+      "partyName": "UNMAPPED MODERN TRADE",
+      "collectionBdt": null
+    }
+  ],
+  "matchingDiagnostics": [
+    {
+      "dimension": "account",
+      "name": "Shwapno",
+      "matched": true,
+      "referenceAchievementBdt": 5566068.95,
+      "tillDateAchievementBdt": 5566068.95,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": -17627.71,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Meena Bazar",
+      "matched": true,
+      "referenceAchievementBdt": 130872.39,
+      "tillDateAchievementBdt": 130872.39,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": -27927.26,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "RFL Best Buy",
+      "matched": true,
+      "referenceAchievementBdt": 5095464.18,
+      "tillDateAchievementBdt": 5095464.18,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": -717.39,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "CSD",
+      "matched": true,
+      "referenceAchievementBdt": 395692.45,
+      "tillDateAchievementBdt": 395692.45,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": -4096.29,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Daily Shopping",
+      "matched": true,
+      "referenceAchievementBdt": 652902.11,
+      "tillDateAchievementBdt": 652902.11,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": -9618.2,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Apon Family Mart",
+      "matched": true,
+      "referenceAchievementBdt": 369741.82,
+      "tillDateAchievementBdt": 369741.82,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": -89,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Unimart",
+      "matched": true,
+      "referenceAchievementBdt": 165224.12,
+      "tillDateAchievementBdt": 165224.12,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": -6085.32,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Prince Bazar",
+      "matched": true,
+      "referenceAchievementBdt": 171557.05,
+      "tillDateAchievementBdt": 171557.05,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": -4168.61,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Asmi Super Shop",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": []
+    },
+    {
+      "dimension": "account",
+      "name": "BD Air Force",
+      "matched": true,
+      "referenceAchievementBdt": 67340.07,
+      "tillDateAchievementBdt": 67340.07,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": []
+    },
+    {
+      "dimension": "account",
+      "name": "Utshab Super Market",
+      "matched": true,
+      "referenceAchievementBdt": 56006.36,
+      "tillDateAchievementBdt": 56006.36,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": []
+    },
+    {
+      "dimension": "account",
+      "name": "Genius",
+      "matched": false,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": [
+        "Unmatched"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "The Basket Limited",
+      "matched": false,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": [
+        "Unmatched"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Smart Big Bazar",
+      "matched": true,
+      "referenceAchievementBdt": 9816,
+      "tillDateAchievementBdt": 9816,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": []
+    },
+    {
+      "dimension": "account",
+      "name": "Aster Pharmacy",
+      "matched": false,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": [
+        "Unmatched"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Akij Lifecare",
+      "matched": false,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": [
+        "Unmatched"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Masala Bazar",
+      "matched": false,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": [
+        "Unmatched"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Trust Family Needs",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": []
+    },
+    {
+      "dimension": "account",
+      "name": "Bee",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": []
+    },
+    {
+      "dimension": "account",
+      "name": "BRS Super Shop Ltd",
+      "matched": false,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": [
+        "Unmatched"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Lavender",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 30933.6,
+      "varianceBdt": 30933.6,
+      "varianceCr": 0.00309336,
+      "creditNoteBdt": 0,
+      "flags": []
+    },
+    {
+      "dimension": "account",
+      "name": "Wholesale Club",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": []
+    },
+    {
+      "dimension": "account",
+      "name": "Alfamart",
+      "matched": true,
+      "referenceAchievementBdt": 38731.84,
+      "tillDateAchievementBdt": 38731.84,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": -1181.44,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Shop N Save",
+      "matched": false,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": [
+        "Unmatched"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Carre Family",
+      "matched": false,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": [
+        "Unmatched"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Nadia Pharma",
+      "matched": true,
+      "referenceAchievementBdt": 383124.68,
+      "tillDateAchievementBdt": 383124.68,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": []
+    },
+    {
+      "dimension": "account",
+      "name": "Khulshi Mart",
+      "matched": false,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": [
+        "Unmatched"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Seven Star Enterprise",
+      "matched": false,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": [
+        "Unmatched"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "Agora",
+      "matched": true,
+      "referenceAchievementBdt": -358426.64,
+      "tillDateAchievementBdt": -358426.64,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": -358426.64,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "account",
+      "name": "UNMAPPED MODERN TRADE",
+      "matched": false,
+      "referenceAchievementBdt": 1019018.5,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": -1019018.5,
+      "varianceCr": -0.10190185,
+      "creditNoteBdt": 0,
+      "flags": [
+        "Unmatched"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Twinkle Pant Diaper",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 6984610.61,
+      "varianceBdt": 6984610.61,
+      "varianceCr": 0.698461061,
+      "creditNoteBdt": -18738.44,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Twinkle Belt Diaper",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 724843.75,
+      "varianceBdt": 724843.75,
+      "varianceCr": 0.072484375,
+      "creditNoteBdt": -23027.14,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Baby Diaper",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 7709454.36,
+      "varianceBdt": 7709454.36,
+      "varianceCr": 0.770945436,
+      "creditNoteBdt": -41765.58,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Twinkle Baby Feeder",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 33484.83,
+      "varianceBdt": 33484.83,
+      "varianceCr": 0.003348483,
+      "creditNoteBdt": -5124.73,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Twinkle Feeder Nipple",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 2693.34,
+      "varianceBdt": 2693.34,
+      "varianceCr": 0.00026933400000000003,
+      "creditNoteBdt": -48.68,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Baby Feeding Solutions",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 36178.17,
+      "varianceBdt": 36178.17,
+      "varianceCr": 0.0036178169999999997,
+      "creditNoteBdt": -5173.41,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Twinkle Baby Wipes Jar",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 75530.35,
+      "varianceBdt": 75530.35,
+      "varianceCr": 0.0075530350000000005,
+      "creditNoteBdt": -530.29,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Twinkle Baby Wipes Pouch",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 113900.01,
+      "varianceBdt": 113900.01,
+      "varianceCr": 0.011390001,
+      "creditNoteBdt": -8481.47,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Baby Wipes",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 189430.36,
+      "varianceBdt": 189430.36,
+      "varianceCr": 0.018943036,
+      "creditNoteBdt": -9011.76,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Freedom Intimate Wash",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 8938.85,
+      "varianceBdt": 8938.85,
+      "varianceCr": 0.0008938850000000001,
+      "creditNoteBdt": -347.95,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Twinkle Baby soap",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 25725.01,
+      "varianceBdt": 25725.01,
+      "varianceCr": 0.002572501,
+      "creditNoteBdt": -4537.19,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Freedom Hair Removal Cream",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 9109.02,
+      "varianceBdt": 9109.02,
+      "varianceCr": 0.000910902,
+      "creditNoteBdt": -139.2,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Savlon Respect Adult Diaper",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 14243.44,
+      "varianceBdt": 14243.44,
+      "varianceCr": 0.0014243440000000001,
+      "creditNoteBdt": -2800.16,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Angelina",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": -354.78,
+      "varianceBdt": -354.78,
+      "varianceCr": -0.000035477999999999995,
+      "creditNoteBdt": -354.78,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Super Dry Sanitary Napkin",
+      "matched": false,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 0,
+      "varianceBdt": 0,
+      "varianceCr": 0,
+      "creditNoteBdt": 0,
+      "flags": [
+        "Unmatched"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "ACI Fruit Sal",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 1737.6,
+      "varianceBdt": 1737.6,
+      "varianceCr": 0.00017376,
+      "creditNoteBdt": 0,
+      "flags": []
+    },
+    {
+      "dimension": "brand",
+      "name": "Freedom Belt Panty",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 93629.75,
+      "varianceBdt": 93629.75,
+      "varianceCr": 0.009362975,
+      "creditNoteBdt": -3282.83,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Freedom Popular",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 3720.45,
+      "varianceBdt": 3720.45,
+      "varianceCr": 0.000372045,
+      "creditNoteBdt": -149.55,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Freedom Wings",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 5671321.65,
+      "varianceBdt": 5671321.65,
+      "varianceCr": 0.5671321650000001,
+      "creditNoteBdt": -362375.45,
+      "flags": [
+        "Credit note"
+      ]
+    },
+    {
+      "dimension": "brand",
+      "name": "Freedom Napkin",
+      "matched": true,
+      "referenceAchievementBdt": 0,
+      "tillDateAchievementBdt": 5768671.85,
+      "varianceBdt": 5768671.85,
+      "varianceCr": 0.576867185,
+      "creditNoteBdt": -365807.83,
+      "flags": [
+        "Credit note"
+      ]
+    }
+  ],
+  "setupSheetNames": {
+    "Account Wise Tgt Vs Ach": "Account Wise Tgt Vs Ach",
+    "Brand Wise": "Brand Wise",
+    "Account Wise Collection": "Account Wise Collection"
+  }
 }
