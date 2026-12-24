@@ -39,6 +39,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({
         sourceFile: file.name,
         salesCount: parsed.sales.length,
         undeliveredCount: parsed.undelivered.length,
+        undeliveredTpTotal: parsed.undelivered.reduce((total, row) => total + row.undeliveredTp, 0),
         diagnostics: parsed.diagnostics,
         sales: parsed.sales,
         undelivered: parsed.undelivered,

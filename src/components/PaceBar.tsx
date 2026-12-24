@@ -18,26 +18,14 @@ export const PaceBar: React.FC<PaceBarProps> = ({ metrics, pace }) => {
   const undelWidth = Math.min(100 - actualWidth, Math.max(0, undelPct * 100));
   const markerPos = Math.min(100, Math.max(0, elapsedPct * 100));
 
-  const statusMeta =
-    metrics.status === 'on_pace'
-      ? { label: 'On Pace', cls: 'bg-emerald-500/15 text-emerald-100 border-emerald-400/40' }
-      : metrics.status === 'watch'
-        ? { label: 'Watch Closely', cls: 'bg-amber-500/20 text-amber-100 border-amber-400/40' }
-        : metrics.status === 'behind'
-          ? { label: 'Behind Pace', cls: 'bg-rose-500/20 text-rose-100 border-rose-400/40' }
-          : { label: 'No Target Set', cls: 'bg-slate-500/20 text-slate-200 border-slate-400/30' };
-
   return (
     <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 p-3 sm:p-5 text-white shadow-card-hover">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-blue-200">
-              Monthly Target Time-Pass Collaboration
+              Summery Till Date
             </h2>
-            <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusMeta.cls}`}>
-              {statusMeta.label}
-            </span>
           </div>
           <p className="mt-1 text-xs text-slate-300 tabular-nums">
             As of <strong className="text-white">{pace.asOfDate}</strong> ({pace.timeZone}) · Day{' '}

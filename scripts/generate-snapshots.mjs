@@ -197,6 +197,7 @@ const UNDELIVERED_ALIASES = {
   undeliveredBonusQty: ['undeliveredbonus', 'undeliveredbonusqty', 'bonusqty'],
   undeliveredNsi: ['nsi', 'undeliverednsi', 'nsivalue', 'nsivaluebdt'],
   undeliveredNet: ['undeliverednet', 'netvalue', 'tp', 'net'],
+  undeliveredTp: ['undeliveredtp', 'tp', 'tpvalue', 'tradeprice'],
 };
 
 const TARGET_ALIASES = {
@@ -522,7 +523,8 @@ function processMtd() {
       const undeliveredBonusQty = map.undeliveredBonusQty ? parseNumber(r[map.undeliveredBonusQty]) : 0;
       const undeliveredNsi = map.undeliveredNsi ? parseNumber(r[map.undeliveredNsi]) : 0;
       const undeliveredNet = map.undeliveredNet ? parseNumber(r[map.undeliveredNet]) : undeliveredNsi;
-      if (undeliveredQty === 0 && undeliveredBonusQty === 0 && undeliveredNsi === 0 && undeliveredNet === 0) continue;
+      const undeliveredTp = map.undeliveredTp ? parseNumber(r[map.undeliveredTp]) : undeliveredNet;
+      if (undeliveredQty === 0 && undeliveredBonusQty === 0 && undeliveredNsi === 0 && undeliveredNet === 0 && undeliveredTp === 0) continue;
 
       undelivered.push({
         date: isoDate,
@@ -540,6 +542,7 @@ function processMtd() {
         undeliveredBonusQty: round2(undeliveredBonusQty),
         undeliveredNsi: round2(undeliveredNsi),
         undeliveredNet: round2(undeliveredNet),
+        undeliveredTp: round2(undeliveredTp),
       });
     }
   }
@@ -555,6 +558,7 @@ function processMtd() {
     sourceFile: 'Till Date.xlsx',
     salesCount: sales.length,
     undeliveredCount: undelivered.length,
+    undeliveredTpTotal: round2(undelivered.reduce((total, row) => total + row.undeliveredTp, 0)),
     diagnostics,
     sales,
     undelivered,

@@ -288,12 +288,14 @@ export function computeCollaborationMetrics(
   let undeliveredBonusQty = 0;
   let undeliveredNsi = 0;
   let undeliveredNet = 0;
+  let undeliveredTp = 0;
 
   for (const u of undeliveredRows) {
     undeliveredQty += u.undeliveredQty;
     undeliveredBonusQty += u.undeliveredBonusQty;
     undeliveredNsi += u.undeliveredNsi;
     undeliveredNet += u.undeliveredNet;
+    undeliveredTp += u.undeliveredTp;
   }
 
   const totalExpectedQty = salesQty + undeliveredQty;
@@ -355,6 +357,7 @@ export function computeCollaborationMetrics(
     undeliveredBonusQty,
     undeliveredNsi,
     undeliveredNet,
+    undeliveredTp,
     targetQty: target.targetQty,
     targetNsi: target.targetNsi,
     targetTp: target.targetTp,

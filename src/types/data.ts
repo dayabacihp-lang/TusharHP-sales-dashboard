@@ -43,6 +43,7 @@ export interface UndeliveredLineItem {
   undeliveredBonusQty: number;
   undeliveredNsi: number;
   undeliveredNet: number;
+  undeliveredTp: number;
 }
 
 export interface TargetRow {
@@ -62,6 +63,7 @@ export interface MtdSnapshot {
   sourceFile: string;
   salesCount: number;
   undeliveredCount: number;
+  undeliveredTpTotal: number;
   diagnostics: ColumnMapDiagnostic[];
   sales: SalesLineItem[];
   undelivered: UndeliveredLineItem[];
@@ -173,6 +175,7 @@ export interface CollaborationMetrics {
   undeliveredBonusQty: number;
   undeliveredNsi: number;
   undeliveredNet: number;
+  undeliveredTp: number;
   // Target
   targetQty: number;
   targetNsi: number;

@@ -1,13 +1,9 @@
 import React from 'react';
 import {
-  Area,
   Bar,
   BarChart,
   CartesianGrid,
-  ComposedChart,
   Legend,
-  Line,
-  ReferenceDot,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -26,6 +22,7 @@ import {
 import type {
   CollaborationMetrics,
   DimensionBreakdownRow,
+  SalesLineItem,
   TimePaceContext,
 } from '../types/data';
 import {
@@ -43,17 +40,8 @@ import { BreakdownTable } from './BreakdownTable';
 interface OverviewTabProps {
   metrics: CollaborationMetrics;
   pace: TimePaceContext;
-  paceCurve: Array<{
-    day: number;
-    label: string;
-    actualCumNsi: number | null;
-    combinedPointNsi: number | null;
-    targetPaceNsi: number;
-    priorCumNsi: number | null;
-  }>;
+  salesRows: SalesLineItem[];
   partyRows: DimensionBreakdownRow[];
-  priorMonthLabel: string | null;
-  isGlobalView: boolean;
   onSelectParty: (party: string) => void;
 }
 
@@ -69,10 +57,8 @@ const TARGET_SOURCE_LABEL: Record<CollaborationMetrics['targetSource'], string> 
 export const OverviewTab: React.FC<OverviewTabProps> = ({
   metrics,
   pace,
-  paceCurve,
+  salesRows,
   partyRows,
-  priorMonthLabel,
-  isGlobalView,
   onSelectParty,
 }) => {
   const isMobile = useIsMobile();
@@ -85,7 +71,31 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     Target: Math.round(r.targetNsi),
   }));
 
-  const combinedPoint = paceCurve.find((p) => p.combinedPointNsi !== null);
+  let carryoverShortfall = 0;
+  const weeklyChart = Array.from({ length: 4 }, (_, index) => {
+    const startDay = index * 7 + 1;
+    const endDay = index === 3 ? pace.totalDaysInMonth : startDay + 6;
+    const baseTarget = metrics.targetNsi / 4;
+    const weekCarryover = carryoverShortfall;
+    const effectiveTarget = baseTarget + weekCarryover;
+    const achievement = salesRows.reduce(
+      (total, row) =>
+        row.yearMonth === pace.yearMonth && row.day >= startDay && row.day <= endDay
+          ? total + row.nsi
+          : total,
+      0
+    );
+    const shortfall = Math.max(0, effectiveTarget - achievement);
+    carryoverShortfall = shortfall;
+    return {
+      week: `Week ${index + 1}`,
+      baseTarget,
+      carryoverShortfall: weekCarryover,
+      effectiveTarget,
+      achievement,
+      shortfall,
+    };
+  });
 
   return (
     <div className="space-y-5">
@@ -122,7 +132,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               ? { text: `${formatPct(metrics.undeliveredPct)} of Tgt`, tone: 'warning' }
               : undefined
           }
-          subtitle={`Undelivered QTY: ${formatNumberFull(metrics.undeliveredQty)}`}
+          subtitle={`QTY: ${formatNumberFull(metrics.undeliveredQty)} · TP: ${formatBdtCompact(metrics.undeliveredTp)}`}
           footer={
             <span>
               Committed collaboration value contributing to target
@@ -282,39 +292,28 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Daily Cumulative Pace Chart */}
+        {/* Weekly Target vs Achievement */}
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card lg:col-span-7">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                Cumulative MTD Sales vs Target Time-Pass
+                Weekly Target vs Achievement
               </h3>
               <p className="text-xs text-slate-500">
-                Day-by-day trajectory with combined point (Actual + Undelivered) at Day {pace.daysElapsed}
+                Base weekly target: {formatBdtCompact(metrics.targetNsi / 4)} · Monthly target:{' '}
+                {formatBdtCompact(metrics.targetNsi)}
               </p>
             </div>
-            {priorMonthLabel && isGlobalView && (
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-                Compared vs {priorMonthLabel}
-              </span>
-            )}
           </div>
           <div className="h-[260px] sm:h-[310px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={paceCurve} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="actualGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2563eb" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#2563eb" stopOpacity={0.01} />
-                  </linearGradient>
-                </defs>
+              <BarChart data={weeklyChart} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                 <XAxis
-                  dataKey="label"
+                  dataKey="week"
                   tick={{ fontSize: 11, fill: '#64748b' }}
                   tickLine={false}
                   axisLine={{ stroke: '#e2e8f0' }}
-                  interval={isMobile ? 4 : 2}
                 />
                 <YAxis
                   tickFormatter={(v) => formatBdtCompact(Number(v))}
@@ -324,67 +323,47 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   width={isMobile ? 46 : 56}
                 />
                 <Tooltip
-                  formatter={(value: unknown, name: string) => [
-                    formatBdtFull(Number(value)),
-                    name,
-                  ]}
-                  contentStyle={{
-                    borderRadius: 10,
-                    border: '1px solid #e2e8f0',
-                    boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
-                    fontSize: 12,
+                  content={({ active, payload, label }) => {
+                    const point = payload?.[0]?.payload as
+                      | (typeof weeklyChart)[number]
+                      | undefined;
+                    if (!active || !point) return null;
+                    const details = [
+                      ['Base Target', point.baseTarget],
+                      ['Carryover Shortfall', point.carryoverShortfall],
+                      ['Effective Target', point.effectiveTarget],
+                      ['Achievement', point.achievement],
+                      ['Shortfall', point.shortfall],
+                    ] as const;
+                    return (
+                      <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs shadow-lg">
+                        <div className="mb-2 font-semibold text-slate-900">{label}</div>
+                        {details.map(([name, value]) => (
+                          <div key={name} className="flex justify-between gap-5 py-0.5">
+                            <span className="text-slate-500">{name}</span>
+                            <strong className="tabular-nums text-slate-800">
+                              {formatBdtFull(value)}
+                            </strong>
+                          </div>
+                        ))}
+                      </div>
+                    );
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
-                {metrics.targetNsi > 0 && (
-                  <Line
-                    type="linear"
-                    dataKey="targetPaceNsi"
-                    name="Linear Target Pace"
-                    stroke="#64748b"
-                    strokeDasharray="5 4"
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                )}
-                {isGlobalView && priorMonthLabel && (
-                  <Line
-                    type="monotone"
-                    dataKey="priorCumNsi"
-                    name={`${priorMonthLabel} Cumulative`}
-                    stroke="#94a3b8"
-                    strokeDasharray="2 3"
-                    strokeWidth={1.75}
-                    dot={false}
-                  />
-                )}
-                <Area
-                  type="monotone"
-                  dataKey="actualCumNsi"
-                  name="Sales Till Date (Cum.)"
-                  stroke="#2563eb"
-                  strokeWidth={2.5}
-                  fill="url(#actualGrad)"
-                  connectNulls={false}
+                <Bar
+                  dataKey="effectiveTarget"
+                  name="Effective Target"
+                  fill="#94a3b8"
+                  radius={[4, 4, 0, 0]}
                 />
-                {combinedPoint && combinedPoint.combinedPointNsi !== null && (
-                  <ReferenceDot
-                    x={combinedPoint.label}
-                    y={combinedPoint.combinedPointNsi}
-                    r={6}
-                    fill="#f59e0b"
-                    stroke="#ffffff"
-                    strokeWidth={2}
-                    label={{
-                      value: `Comb. ${formatBdtCompact(combinedPoint.combinedPointNsi)}`,
-                      position: 'top',
-                      fill: '#b45309',
-                      fontSize: 10,
-                      fontWeight: 700,
-                    }}
-                  />
-                )}
-              </ComposedChart>
+                <Bar
+                  dataKey="achievement"
+                  name="Achievement"
+                  fill="#2563eb"
+                  radius={[4, 4, 0, 0]}
+                />
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>

@@ -199,6 +199,7 @@ export const UNDELIVERED_COLUMN_ALIASES: AliasSpec = {
   undeliveredBonusQty: ['undeliveredbonus', 'undeliveredbonusqty', 'bonusqty'],
   undeliveredNsi: ['nsi', 'undeliverednsi', 'nsivalue', 'nsivaluebdt'],
   undeliveredNet: ['undeliverednet', 'netvalue', 'tp', 'net'],
+  undeliveredTp: ['undeliveredtp', 'tp', 'tpvalue', 'tradeprice'],
 };
 
 export const TARGET_COLUMN_ALIASES: AliasSpec = {
@@ -390,12 +391,14 @@ export function parseTillDateWorkbook(
         : 0;
       const undeliveredNsi = map.undeliveredNsi ? parseNumber(r[map.undeliveredNsi]) : 0;
       const undeliveredNet = map.undeliveredNet ? parseNumber(r[map.undeliveredNet]) : undeliveredNsi;
+      const undeliveredTp = map.undeliveredTp ? parseNumber(r[map.undeliveredTp]) : undeliveredNet;
 
       if (
         undeliveredQty === 0 &&
         undeliveredBonusQty === 0 &&
         undeliveredNsi === 0 &&
-        undeliveredNet === 0
+        undeliveredNet === 0 &&
+        undeliveredTp === 0
       ) {
         continue;
       }
@@ -416,6 +419,7 @@ export function parseTillDateWorkbook(
         undeliveredBonusQty,
         undeliveredNsi,
         undeliveredNet,
+        undeliveredTp,
       });
     }
   }

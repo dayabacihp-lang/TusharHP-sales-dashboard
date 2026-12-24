@@ -19,7 +19,6 @@ import type {
   TargetsSnapshot,
 } from './types/data';
 import {
-  buildDailyPaceCurve,
   buildDimensionBreakdown,
   buildHistoricalTrend,
   computeCollaborationMetrics,
@@ -29,7 +28,7 @@ import {
   getPriorMtdValue,
   resolveTarget,
 } from './lib/metrics';
-import { formatMonthLabel, formatPct } from './lib/formatters';
+import { formatPct } from './lib/formatters';
 import { OverviewTab } from './components/OverviewTab';
 import { PartiesTab } from './components/PartiesTab';
 import { BrandsSkusTab } from './components/BrandsSkusTab';
@@ -216,19 +215,6 @@ export default function App() {
 
   const isGlobalView = partyFilter === 'ALL' && brandFilter === 'ALL' && skuFilter === 'ALL' && !q;
 
-  const paceCurve = useMemo(
-    () =>
-      buildDailyPaceCurve(
-        filteredSales,
-        metrics.undeliveredNsi,
-        metrics.targetNsi,
-        pace,
-        priorMonth,
-        isGlobalView
-      ),
-    [filteredSales, metrics.undeliveredNsi, metrics.targetNsi, pace, priorMonth, isGlobalView]
-  );
-
   const partyRows = useMemo(
     () =>
       buildDimensionBreakdown(
@@ -358,10 +344,10 @@ export default function App() {
               </div>
               <div>
                 <h1 className="text-[13px] sm:text-base font-bold tracking-tight text-slate-900 leading-tight">
-                  ACI HP Performance &amp; Time Pass_Tushar
+                  Tushar DashboardXACI
                 </h1>
                 <p className="hidden sm:block text-[11px] text-slate-500">
-                  ACI Hygiene · Modern Trade · MTD Collaboration (Sales + Undelivered) &amp; Historical Trend
+                  ACI Hygiene · Modern Trade
                 </p>
               </div>
             </div>
@@ -523,10 +509,8 @@ export default function App() {
           <OverviewTab
             metrics={metrics}
             pace={pace}
-            paceCurve={paceCurve}
+            salesRows={filteredSales}
             partyRows={partyRows}
-            priorMonthLabel={priorMonth ? formatMonthLabel(priorMonth.yearMonth) : null}
-            isGlobalView={isGlobalView}
             onSelectParty={(p) => setPartyFilter(p === partyFilter ? 'ALL' : p)}
           />
         )}

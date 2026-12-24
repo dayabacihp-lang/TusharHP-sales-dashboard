@@ -41,6 +41,7 @@ const mtd = read('mtd-snapshot.json');
 const targets = read('targets-snapshot.json');
 if (
   !mtd.salesCount ||
+  !Number.isFinite(mtd.undeliveredTpTotal) ||
   !read('history-snapshot.json').monthCount ||
   !targets.targets.length ||
   !Array.isArray(targets.accountWiseTargets) ||
