@@ -803,22 +803,17 @@ function buildBaselineTargets(historySnapshot, targetMonth) {
 function processTargets(historySnapshot, mtdSnapshot) {
   let shouldScaffold = !fs.existsSync(TARGET_SETUP_PATH);
   let wb = null;
-  let existingRows = [];
+  let targetsSheet = null;
 
   if (!shouldScaffold) {
     wb = readWorkbookSafe(TARGET_SETUP_PATH);
-    const targetsSheet = findSheet(wb, ['Targets', 'Target']);
-    if (!targetsSheet) {
-      shouldScaffold = true;
-    } else {
-      const { rows } = getSheetData(wb.Sheets[targetsSheet]);
-      existingRows = rows;
-      if (rows.length === 0) shouldScaffold = true;
-    }
+    targetsSheet = findSheet(wb, ['Targets', 'Target']);
   }
 
   let isScaffoldedBaseline = false;
-  let note = 'Loaded from Target_Setup.xlsx ("Targets" sheet).';
+  let note = targetsSheet
+    ? 'Loaded from Target_Setup.xlsx ("Targets" sheet).'
+    : 'Legacy "Targets" sheet not present; PREVIEW monthly target uses "Account Wise Tgt Vs Ach".';
 
   if (shouldScaffold) {
     console.log('Scaffolding Target_Setup.xlsx (sheet: "Targets") with editable baseline targets...');
@@ -839,43 +834,51 @@ function processTargets(historySnapshot, mtdSnapshot) {
     XLSX.utils.book_append_sheet(newWb, ws, 'Targets');
     XLSX.writeFile(newWb, TARGET_SETUP_PATH);
     wb = readWorkbookSafe(TARGET_SETUP_PATH);
+    targetsSheet = findSheet(wb, ['Targets', 'Target']);
     isScaffoldedBaseline = true;
     note =
       'Baseline Targets sheet scaffolded automatically from recent 3-month average run rate × 1.05 (+5%). Edit Target_Setup.xlsx directly or upload an updated file in the app.';
   }
 
-  const sheetName = findSheet(wb, ['Targets', 'Target']) ?? wb.SheetNames[0];
-  const { headers, rows } = getSheetData(wb.Sheets[sheetName]);
-  const { map } = buildColumnResolver(headers, TARGET_ALIASES, 'Target_Setup.xlsx', sheetName, rows.length);
-
   const targets = [];
-  for (const r of rows) {
-    const month = normalizeMonthString(map.month ? r[map.month] : 'ALL');
-    const rawParty = String(map.partyName ? r[map.partyName] : 'ALL').trim();
-    const partyName = !rawParty || rawParty.toUpperCase() === 'ALL' ? 'ALL' : normalizePartyName(rawParty);
-    const rawBrand = String(map.brand ? r[map.brand] : 'ALL').trim();
-    const brand = !rawBrand || rawBrand.toUpperCase() === 'ALL' ? 'ALL' : normalizeBrandName(rawBrand);
-    const rawSku = String(map.sku ? r[map.sku] : 'ALL').trim();
-    const sku = !rawSku || rawSku.toUpperCase() === 'ALL' ? 'ALL' : rawSku;
-    const targetQty = map.targetQty ? parseNumber(r[map.targetQty]) : 0;
-    const targetNsi = map.targetNsi ? parseNumber(r[map.targetNsi]) : 0;
-    const targetTp = map.targetTp ? parseNumber(r[map.targetTp]) : 0;
-    if (targetQty === 0 && targetNsi === 0 && targetTp === 0) continue;
-    targets.push({ month, partyName, brand, sku, targetQty, targetNsi, targetTp });
+  if (targetsSheet) {
+    const { headers, rows } = getSheetData(wb.Sheets[targetsSheet]);
+    const { map } = buildColumnResolver(
+      headers,
+      TARGET_ALIASES,
+      'Target_Setup.xlsx',
+      targetsSheet,
+      rows.length
+    );
+
+    for (const r of rows) {
+      const month = normalizeMonthString(map.month ? r[map.month] : 'ALL');
+      const rawParty = String(map.partyName ? r[map.partyName] : 'ALL').trim();
+      const partyName = !rawParty || rawParty.toUpperCase() === 'ALL' ? 'ALL' : normalizePartyName(rawParty);
+      const rawBrand = String(map.brand ? r[map.brand] : 'ALL').trim();
+      const brand = !rawBrand || rawBrand.toUpperCase() === 'ALL' ? 'ALL' : normalizeBrandName(rawBrand);
+      const rawSku = String(map.sku ? r[map.sku] : 'ALL').trim();
+      const sku = !rawSku || rawSku.toUpperCase() === 'ALL' ? 'ALL' : rawSku;
+      const targetQty = map.targetQty ? parseNumber(r[map.targetQty]) : 0;
+      const targetNsi = map.targetNsi ? parseNumber(r[map.targetNsi]) : 0;
+      const targetTp = map.targetTp ? parseNumber(r[map.targetTp]) : 0;
+      if (targetQty === 0 && targetNsi === 0 && targetTp === 0) continue;
+      targets.push({ month, partyName, brand, sku, targetQty, targetNsi, targetTp });
+    }
   }
 
   const snapshot = {
     generatedAt: new Date().toISOString(),
     sourceFile: 'Target_Setup.xlsx',
-    sheetName,
-    isScaffoldedBaseline: isScaffoldedBaseline || existingRows.length === 0,
+    sheetName: targetsSheet ?? 'Not present',
+    isScaffoldedBaseline,
     note,
     targets,
     ...buildSetupViews(wb, mtdSnapshot, isScaffoldedBaseline),
   };
 
   fs.writeFileSync(path.join(DATA_DIR, 'targets-snapshot.json'), JSON.stringify(snapshot, null, 2));
-  console.log(`  -> targets-snapshot.json: ${targets.length} target rows (sheet="${sheetName}")`);
+  console.log(`  -> targets-snapshot.json: ${targets.length} legacy target rows (sheet="${targetsSheet ?? 'Not present'}")`);
   return snapshot;
 }
 

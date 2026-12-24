@@ -43,7 +43,7 @@ if (
   !mtd.salesCount ||
   !Number.isFinite(mtd.undeliveredTpTotal) ||
   !read('history-snapshot.json').monthCount ||
-  !targets.targets.length ||
+  !Array.isArray(targets.targets) ||
   !Array.isArray(targets.accountWiseTargets) ||
   !Array.isArray(targets.brandWiseTargets) ||
   !Array.isArray(targets.accountWiseCollection) ||
