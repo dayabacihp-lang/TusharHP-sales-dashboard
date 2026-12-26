@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T05:38:28.176Z",
+  "generatedAt": "2026-12-26T05:54:58.135Z",
   "sourceFile": "Data_Source_Updated.xlsx",
   "sheetName": "Not present",
   "isScaffoldedBaseline": false,
@@ -275,24 +275,6 @@
       "undeliveredBdt": 1140348.0600000434,
       "creditNoteBdt": 0,
       "matched": false
-    },
-    {
-      "partyName": "Check: Source NSI total",
-      "targetBdt": 0,
-      "referenceAchievementBdt": 13763133.879999993,
-      "salesBdt": 13763133.879999993,
-      "undeliveredBdt": 22240112.32999999,
-      "creditNoteBdt": 0,
-      "matched": false
-    },
-    {
-      "partyName": "Difference vs Grand Total (must be 0)",
-      "targetBdt": 0,
-      "referenceAchievementBdt": 0,
-      "salesBdt": 0,
-      "undeliveredBdt": 0,
-      "creditNoteBdt": 0,
-      "matched": false
     }
   ],
   "accountWiseTargetTotalBdt": 32000001.43,
@@ -476,24 +458,6 @@
       "undeliveredBdt": 11590132.130000105,
       "creditNoteBdt": -365807.83,
       "matched": true
-    },
-    {
-      "brandName": "Check: Source NSI total",
-      "targetBdt": 0,
-      "referenceAchievementBdt": 13763133.879999993,
-      "salesBdt": 13763133.879999993,
-      "undeliveredBdt": 22240112.32999999,
-      "creditNoteBdt": 0,
-      "matched": false
-    },
-    {
-      "brandName": "Difference vs Grand Total (must be 0)",
-      "targetBdt": 0,
-      "referenceAchievementBdt": 0,
-      "salesBdt": 0,
-      "undeliveredBdt": 0,
-      "creditNoteBdt": 0,
-      "matched": false
     }
   ],
   "accountWiseCollection": [],
@@ -871,32 +835,6 @@
       ]
     },
     {
-      "dimension": "account",
-      "name": "Check: Source NSI total",
-      "matched": false,
-      "referenceAchievementBdt": 13763133.88,
-      "tillDateAchievementBdt": 0,
-      "varianceBdt": -13763133.88,
-      "varianceCr": -1.376313388,
-      "creditNoteBdt": 0,
-      "flags": [
-        "Unmatched"
-      ]
-    },
-    {
-      "dimension": "account",
-      "name": "Difference vs Grand Total (must be 0)",
-      "matched": false,
-      "referenceAchievementBdt": 0,
-      "tillDateAchievementBdt": 0,
-      "varianceBdt": 0,
-      "varianceCr": 0,
-      "creditNoteBdt": 0,
-      "flags": [
-        "Unmatched"
-      ]
-    },
-    {
       "dimension": "brand",
       "name": "Twinkle Pant Diaper",
       "matched": true,
@@ -1152,32 +1090,6 @@
       "creditNoteBdt": -365807.83,
       "flags": [
         "Credit note"
-      ]
-    },
-    {
-      "dimension": "brand",
-      "name": "Check: Source NSI total",
-      "matched": false,
-      "referenceAchievementBdt": 13763133.88,
-      "tillDateAchievementBdt": 0,
-      "varianceBdt": -13763133.88,
-      "varianceCr": -1.376313388,
-      "creditNoteBdt": 0,
-      "flags": [
-        "Unmatched"
-      ]
-    },
-    {
-      "dimension": "brand",
-      "name": "Difference vs Grand Total (must be 0)",
-      "matched": false,
-      "referenceAchievementBdt": 0,
-      "tillDateAchievementBdt": 0,
-      "varianceBdt": 0,
-      "varianceCr": 0,
-      "creditNoteBdt": 0,
-      "flags": [
-        "Unmatched"
       ]
     }
   ],
