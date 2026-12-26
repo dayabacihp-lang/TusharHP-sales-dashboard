@@ -14,9 +14,11 @@ import {
   Upload,
 } from 'lucide-react';
 import type {
+  DimensionBreakdownRow,
   HistorySnapshot,
   MtdSnapshot,
   TargetsSnapshot,
+  TimePaceContext,
 } from './types/data';
 import {
   buildDimensionBreakdown,
@@ -46,6 +48,94 @@ const TABS: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
   { key: 'history', label: 'Historical (YTD & MoM)', icon: <History className="h-4 w-4" /> },
   { key: 'targets', label: 'Targets & Mapping', icon: <Settings2 className="h-4 w-4" /> },
 ];
+
+function applySheetDimensionValues(
+  row: DimensionBreakdownRow,
+  source: {
+    key: string;
+    label: string;
+    targetBdt: number;
+    salesBdt: number;
+    undeliveredBdt: number;
+  },
+  pace: TimePaceContext
+): DimensionBreakdownRow {
+  const totalExpectedNsi = source.salesBdt + source.undeliveredBdt;
+  const hasTarget = source.targetBdt > 0;
+  const actualAchPct = hasTarget ? source.salesBdt / source.targetBdt : null;
+  const undeliveredPct = hasTarget ? source.undeliveredBdt / source.targetBdt : null;
+  const combinedAchPct = hasTarget ? totalExpectedNsi / source.targetBdt : null;
+  const paceVarianceActualPct =
+    actualAchPct === null ? null : actualAchPct - pace.timeElapsedPct;
+  const paceVarianceCombinedPct =
+    combinedAchPct === null ? null : combinedAchPct - pace.timeElapsedPct;
+  const gapBeforeUndelivered = hasTarget
+    ? Math.max(0, source.targetBdt - source.salesBdt)
+    : 0;
+  const gapAfterUndelivered = hasTarget
+    ? Math.max(0, source.targetBdt - totalExpectedNsi)
+    : 0;
+  const currentDailyRunRate = source.salesBdt / pace.daysElapsed;
+  const projectedEomActualNsi = currentDailyRunRate * pace.totalDaysInMonth;
+  const projectedEomCombinedNsi = (totalExpectedNsi / pace.daysElapsed) * pace.totalDaysInMonth;
+  const rdrBeforeUndelivered = hasTarget
+    ? pace.daysRemaining > 0
+      ? gapBeforeUndelivered / pace.daysRemaining
+      : gapBeforeUndelivered
+    : null;
+  const rdrAfterUndelivered = hasTarget
+    ? pace.daysRemaining > 0
+      ? gapAfterUndelivered / pace.daysRemaining
+      : gapAfterUndelivered
+    : null;
+  let status: DimensionBreakdownRow['status'] = 'no_target';
+  if (paceVarianceCombinedPct !== null) {
+    if (paceVarianceCombinedPct >= 0) status = 'on_pace';
+    else if (paceVarianceCombinedPct >= -0.1) status = 'watch';
+    else status = 'behind';
+  }
+
+  return {
+    ...row,
+    key: source.key,
+    label: source.label,
+    salesNsi: source.salesBdt,
+    undeliveredNsi: source.undeliveredBdt,
+    targetNsi: source.targetBdt,
+    targetSource: 'exact',
+    totalExpectedNsi,
+    actualAchPct,
+    undeliveredPct,
+    combinedAchPct,
+    paceVarianceActualPct,
+    paceVarianceCombinedPct,
+    projectedEomActualNsi,
+    projectedEomCombinedNsi,
+    projectedEomAchPct: hasTarget ? projectedEomCombinedNsi / source.targetBdt : null,
+    currentDailyRunRate,
+    gapBeforeUndelivered,
+    gapAfterUndelivered,
+    rdrBeforeUndelivered,
+    rdrAfterUndelivered,
+    status,
+    momVsPriorMtdPct:
+      row.priorMtdProratedNsi !== null && row.priorMtdProratedNsi > 0
+        ? (source.salesBdt - row.priorMtdProratedNsi) / row.priorMtdProratedNsi
+        : null,
+  };
+}
+
+function setSheetDimensionShares(rows: DimensionBreakdownRow[]): DimensionBreakdownRow[] {
+  const totalSales = rows.reduce((total, row) => total + row.salesNsi, 0);
+  const totalCombined = rows.reduce((total, row) => total + row.totalExpectedNsi, 0);
+  return rows
+    .map((row) => ({
+      ...row,
+      shareOfSalesPct: totalSales > 0 ? row.salesNsi / totalSales : 0,
+      shareOfCombinedPct: totalCombined > 0 ? row.totalExpectedNsi / totalCombined : 0,
+    }))
+    .sort((a, b) => b.totalExpectedNsi - a.totalExpectedNsi);
+}
 
 export default function App() {
   const [mtd, setMtd] = useState<MtdSnapshot | null>(null);
@@ -181,6 +271,7 @@ export default function App() {
 
   const targetList = targets?.targets ?? [];
   const accountWiseTargets = targets?.accountWiseTargets ?? [];
+  const brandWiseTargets = targets?.brandWiseTargets ?? [];
   const accountWisePartyTargetRows = useMemo(
     () =>
       accountWiseTargets.map((row) => ({
@@ -251,8 +342,8 @@ export default function App() {
   const isGlobalView = partyFilter === 'ALL' && brandFilter === 'ALL' && skuFilter === 'ALL' && !q;
 
   const partyRows = useMemo(
-    () =>
-      buildDimensionBreakdown(
+    () => {
+      const computedRows = buildDimensionBreakdown(
         'party',
         filteredSales,
         filteredUndelivered,
@@ -261,30 +352,114 @@ export default function App() {
         priorMonth,
         partyFilter,
         'ALL'
-      ),
+      );
+      const computedByParty = new Map(
+        computedRows.map((row) => [normalizePartyName(row.key), row])
+      );
+      const sourceRows = accountWiseTargets
+        .filter(
+          (row) =>
+            partyFilter === 'ALL' ||
+            normalizePartyName(row.partyName) === normalizePartyName(partyFilter)
+        )
+        .flatMap((source) => {
+          const key = normalizePartyName(source.partyName);
+          const base = computedByParty.get(key);
+          return base
+            ? [
+                applySheetDimensionValues(
+                  base,
+                  {
+                    key,
+                    label: source.partyName,
+                    targetBdt: source.targetBdt,
+                    salesBdt: source.salesBdt,
+                    undeliveredBdt: source.undeliveredBdt,
+                  },
+                  pace
+                ),
+              ]
+            : [];
+        });
+      return setSheetDimensionShares(sourceRows);
+    },
     [
       filteredSales,
       filteredUndelivered,
       accountWisePartyTargetRows,
+      accountWiseTargets,
       pace,
       priorMonth,
       partyFilter,
     ]
   );
 
-  const brandRows = useMemo(
+  const brandWiseTargetRows = useMemo(
     () =>
-      buildDimensionBreakdown(
+      brandWiseTargets.map((row) => ({
+        month: 'ALL',
+        partyName: 'ALL',
+        brand: row.brandName,
+        sku: 'ALL',
+        targetQty: 0,
+        targetNsi: row.targetBdt,
+        targetTp: 0,
+      })),
+    [brandWiseTargets]
+  );
+
+  const brandRows = useMemo(
+    () => {
+      const computedRows = buildDimensionBreakdown(
         'brand',
         filteredSales,
         filteredUndelivered,
-        targetList,
+        brandWiseTargetRows,
         pace,
         priorMonth,
         partyFilter,
         brandFilter
-      ),
-    [filteredSales, filteredUndelivered, targetList, pace, priorMonth, partyFilter, brandFilter]
+      );
+      const computedByBrand = new Map(
+        computedRows.map((row) => [row.key.trim().toLowerCase(), row])
+      );
+      const sourceRows = brandWiseTargets
+        .filter(
+          (row) =>
+            brandFilter === 'ALL' ||
+            row.brandName.trim().toLowerCase() === brandFilter.trim().toLowerCase()
+        )
+        .flatMap((source) => {
+          const key = source.brandName.trim().toLowerCase();
+          const base = computedByBrand.get(key);
+          return base
+            ? [
+                applySheetDimensionValues(
+                  base,
+                  {
+                    key: source.brandName,
+                    label: source.brandName,
+                    targetBdt: source.targetBdt,
+                    salesBdt: source.salesBdt,
+                    undeliveredBdt: source.undeliveredBdt,
+                  },
+                  pace
+                ),
+              ]
+            : [];
+        });
+      return setSheetDimensionShares(sourceRows);
+    },
+    [
+      filteredSales,
+      filteredUndelivered,
+      brandWiseTargetRows,
+      brandWiseTargets,
+      pace,
+      priorMonth,
+      partyFilter,
+      brandFilter,
+    ]
   );
 
   const skuRows = useMemo(

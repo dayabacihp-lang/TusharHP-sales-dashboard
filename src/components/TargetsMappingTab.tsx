@@ -201,7 +201,7 @@ export const TargetsMappingTab: React.FC<TargetsMappingTabProps> = ({
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wider text-blue-200">Targets &amp; Mapping · Time-Pass</h2>
             <p className="mt-1 text-xs text-slate-300">
-              Fixed targets from Target_Setup.xlsx · Sales and undelivered from Till Date.xlsx · As of {asOfDate} (Asia/Dhaka)
+              Targets, sales, and undelivered from Data_Source_Updated.xlsx · As of {asOfDate} (Asia/Dhaka)
             </p>
           </div>
           <div className="text-right">
@@ -213,7 +213,7 @@ export const TargetsMappingTab: React.FC<TargetsMappingTabProps> = ({
 
       {renderTargetTable(
         'Account Wise Tgt Vs Ach',
-        'Fixed account target · dynamic Till Date sales and undelivered (BDT)',
+        'Account target, NSI, and undelivered values as recorded in the source sheet (BDT)',
         filteredAccounts,
         accountSearch,
         setAccountSearch,
@@ -222,7 +222,7 @@ export const TargetsMappingTab: React.FC<TargetsMappingTabProps> = ({
 
       {renderTargetTable(
         'Brand Wise Target vs Achievement',
-        'Fixed brand target · dynamic Till Date sales and undelivered (BDT)',
+        'Brand target, NSI, and undelivered values as recorded in the source sheet (BDT)',
         filteredBrands,
         brandSearch,
         setBrandSearch,

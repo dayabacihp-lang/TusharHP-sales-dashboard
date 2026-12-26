@@ -23,7 +23,7 @@ function getDhakaTodayIso() {
   return `${year}-${month}-${day}`;
 }
 
-const need = ['Till Date.xlsx', 'Target_Setup.xlsx', "Sales Data_July'2025 to Nov'2026"];
+const need = ['Data_Source_Updated.xlsx', "Sales Data_July'2025 to Nov'2026"];
 const missing = need.filter((n) => !fs.existsSync(path.join(src, n)));
 if (missing.length) throw new Error(`Missing in ${src}: ${missing.join(', ')}`);
 

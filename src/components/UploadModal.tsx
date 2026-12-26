@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Upload, X, FileSpreadsheet, CheckCircle2, AlertCircle } from 'lucide-react';
-import { parseTargetSetupWorkbook, parseTillDateWorkbook } from '../lib/columnMapper';
+import { parseDashboardWorkbook } from '../lib/columnMapper';
 import type { MtdSnapshot, TargetsSnapshot } from '../types/data';
 
 interface UploadModalProps {
@@ -21,71 +21,40 @@ export const UploadModal: React.FC<UploadModalProps> = ({
 
   if (!open) return null;
 
-  const handleTillDateFile = async (file: File) => {
+  const handleWorkbookFile = async (file: File) => {
     setBusy(true);
     setStatus(null);
     try {
       const buf = await file.arrayBuffer();
-      const parsed = parseTillDateWorkbook(buf, file.name);
-      if (parsed.sales.length === 0 && parsed.undelivered.length === 0) {
+      const parsed = parseDashboardWorkbook(buf, file.name);
+      if (parsed.mtd.sales.length === 0 && parsed.mtd.undelivered.length === 0) {
         throw new Error(
           'No valid rows found. Ensure sheets are named "Sales Till Date" and/or "Undelivered Till Date".'
         );
       }
+      const generatedAt = new Date().toISOString();
       onUpdateMtd({
-        generatedAt: new Date().toISOString(),
-        asOfDate: parsed.asOfDate,
-        month: parsed.month,
+        generatedAt,
+        asOfDate: parsed.mtd.asOfDate,
+        month: parsed.mtd.month,
         sourceFile: file.name,
-        salesCount: parsed.sales.length,
-        undeliveredCount: parsed.undelivered.length,
-        undeliveredTpTotal: parsed.undelivered.reduce((total, row) => total + row.undeliveredTp, 0),
-        diagnostics: parsed.diagnostics,
-        sales: parsed.sales,
-        undelivered: parsed.undelivered,
+        salesCount: parsed.mtd.sales.length,
+        undeliveredCount: parsed.mtd.undelivered.length,
+        undeliveredTpTotal: parsed.mtd.undelivered.reduce((total, row) => total + row.undeliveredTp, 0),
+        diagnostics: parsed.mtd.diagnostics,
+        sales: parsed.mtd.sales,
+        undelivered: parsed.mtd.undelivered,
+      });
+      onUpdateTargets({
+        ...parsed.targets,
+        generatedAt,
       });
       setStatus({
         type: 'ok',
-        msg: `Loaded ${parsed.sales.length.toLocaleString()} Sales rows and ${parsed.undelivered.length.toLocaleString()} Undelivered rows.`,
+        msg: `Loaded ${parsed.mtd.sales.length.toLocaleString()} Sales rows, ${parsed.mtd.undelivered.length.toLocaleString()} Undelivered rows, ${parsed.targets.accountWiseTargets.length.toLocaleString()} account targets, and ${parsed.targets.brandWiseTargets.length.toLocaleString()} brand targets.`,
       });
     } catch (e) {
       setStatus({ type: 'err', msg: e instanceof Error ? e.message : 'Failed to parse workbook.' });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleTargetsFile = async (file: File) => {
-    setBusy(true);
-    setStatus(null);
-    try {
-      const buf = await file.arrayBuffer();
-      const parsed = parseTargetSetupWorkbook(buf, file.name);
-      if (parsed.targets.length === 0) {
-        throw new Error(
-          'No target rows found. Ensure the sheet has columns: Month, Party Name, Brand, SKU, Target_QTY, Target_NSI, Target_TP.'
-        );
-      }
-      onUpdateTargets({
-        generatedAt: new Date().toISOString(),
-        sourceFile: file.name,
-        sheetName: parsed.sheetName,
-        isScaffoldedBaseline: false,
-        note: `Uploaded directly in browser from ${file.name} (${parsed.targets.length} rows).`,
-        targets: parsed.targets,
-        accountWiseTargets: [],
-        accountWiseTargetTotalBdt: 0,
-        brandWiseTargets: [],
-        accountWiseCollection: [],
-        matchingDiagnostics: [],
-        setupSheetNames: {},
-      });
-      setStatus({
-        type: 'ok',
-        msg: `Loaded ${parsed.targets.length} target rows from "${parsed.sheetName}" sheet.`,
-      });
-    } catch (e) {
-      setStatus({ type: 'err', msg: e instanceof Error ? e.message : 'Failed to parse targets workbook.' });
     } finally {
       setBusy(false);
     }
@@ -114,53 +83,28 @@ export const UploadModal: React.FC<UploadModalProps> = ({
         </div>
 
         <div className="space-y-4 p-5">
-          {/* Till Date.xlsx */}
           <label className="block cursor-pointer rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-4 transition hover:border-blue-400 hover:bg-blue-50/40">
             <input
               type="file"
-              accept=".xlsx,.xls"
+              accept=".xlsx"
               className="hidden"
               disabled={busy}
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) void handleTillDateFile(f);
+                if (f) void handleWorkbookFile(f);
                 e.currentTarget.value = '';
               }}
             />
             <div className="flex items-start gap-3">
               <Upload className="mt-0.5 h-5 w-5 text-blue-600 shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-slate-900">Upload Till Date.xlsx</p>
+                <p className="text-sm font-semibold text-slate-900">Upload Data_Source_Updated.xlsx</p>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  Sheets: <code className="rounded bg-slate-200/70 px-1">Sales Till Date</code> &{' '}
+                  Reads <code className="rounded bg-slate-200/70 px-1">Sales Till Date</code>,{' '}
                   <code className="rounded bg-slate-200/70 px-1">Undelivered Till Date</code>.
-                  Headers are matched flexibly (case/space-insensitive).
-                </p>
-              </div>
-            </div>
-          </label>
-
-          {/* Target_Setup.xlsx */}
-          <label className="block cursor-pointer rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-4 transition hover:border-emerald-400 hover:bg-emerald-50/40">
-            <input
-              type="file"
-              accept=".xlsx,.xls"
-              className="hidden"
-              disabled={busy}
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void handleTargetsFile(f);
-                e.currentTarget.value = '';
-              }}
-            />
-            <div className="flex items-start gap-3">
-              <Upload className="mt-0.5 h-5 w-5 text-emerald-600 shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-slate-900">Upload Target_Setup.xlsx</p>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Sheet: <code className="rounded bg-slate-200/70 px-1">Targets</code> with columns:{' '}
-                  Month, Party Name, Brand, SKU, Target_QTY, Target_NSI, Target_TP. Supports{' '}
-                  <code className="rounded bg-slate-200/70 px-1">ALL</code> wildcards.
+                  <code className="rounded bg-slate-200/70 px-1">Account Wise Tgt Vs Ach</code>, and{' '}
+                  <code className="rounded bg-slate-200/70 px-1">Brand Wise</code>. Account Wise Collection
+                  and legacy Targets are optional.
                 </p>
               </div>
             </div>
@@ -184,8 +128,8 @@ export const UploadModal: React.FC<UploadModalProps> = ({
           )}
 
           <p className="text-[11px] text-slate-400">
-            Tip: To persist changes into the default snapshot files on disk, replace the `.xlsx`
-            files in the workspace and run <code className="rounded bg-slate-100 px-1 text-slate-600">npm run sync-data</code>.
+            Workbook files are read-only. To regenerate the dashboard snapshots, run{' '}
+            <code className="rounded bg-slate-100 px-1 text-slate-600">npm run sync-data</code>.
           </p>
         </div>
       </div>
