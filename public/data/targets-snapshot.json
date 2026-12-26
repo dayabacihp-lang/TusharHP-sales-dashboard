@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T12:54:00.198Z",
+  "generatedAt": "2026-12-26T04:04:03.122Z",
   "sourceFile": "Target_Setup.xlsx",
   "sheetName": "Targets",
   "isScaffoldedBaseline": false,
@@ -219,7 +219,7 @@
       "targetBdt": 19000000.4424332,
       "referenceAchievementBdt": 5566068.949999987,
       "salesBdt": 5566068.95,
-      "undeliveredBdt": 16846699.7,
+      "undeliveredBdt": 17006974.96,
       "creditNoteBdt": -17627.71,
       "matched": true
     },
@@ -228,7 +228,7 @@
       "targetBdt": 1500000.110480706,
       "referenceAchievementBdt": 130872.3899999999,
       "salesBdt": 130872.39,
-      "undeliveredBdt": 430246.02,
+      "undeliveredBdt": 487707.7,
       "creditNoteBdt": -27927.26,
       "matched": true
     },
@@ -237,7 +237,7 @@
       "targetBdt": 4000000.521186941,
       "referenceAchievementBdt": 5095464.180000006,
       "salesBdt": 5095464.18,
-      "undeliveredBdt": 913378.98,
+      "undeliveredBdt": 2678263.32,
       "creditNoteBdt": -717.39,
       "matched": true
     },
@@ -255,7 +255,7 @@
       "targetBdt": 1500000,
       "referenceAchievementBdt": 652902.1099999988,
       "salesBdt": 652902.11,
-      "undeliveredBdt": 122734.3,
+      "undeliveredBdt": 138539.61,
       "creditNoteBdt": -9618.2,
       "matched": true
     },
@@ -282,7 +282,7 @@
       "targetBdt": 700000,
       "referenceAchievementBdt": 171557.05,
       "salesBdt": 171557.05,
-      "undeliveredBdt": 73762.93,
+      "undeliveredBdt": 84982.93,
       "creditNoteBdt": -4168.61,
       "matched": true
     },
@@ -492,7 +492,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 6984610.61,
-      "undeliveredBdt": 6305101.96,
+      "undeliveredBdt": 7951411.4,
       "creditNoteBdt": -18738.44,
       "matched": true
     },
@@ -501,7 +501,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 724843.75,
-      "undeliveredBdt": 2101150.94,
+      "undeliveredBdt": 2133768.28,
       "creditNoteBdt": -23027.14,
       "matched": true
     },
@@ -510,7 +510,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 7709454.36,
-      "undeliveredBdt": 8406252.9,
+      "undeliveredBdt": 10085179.68,
       "creditNoteBdt": -41765.58,
       "matched": true
     },
@@ -519,7 +519,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 33484.83,
-      "undeliveredBdt": 16041.9,
+      "undeliveredBdt": 22208.86,
       "creditNoteBdt": -5124.73,
       "matched": true
     },
@@ -528,7 +528,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 2693.34,
-      "undeliveredBdt": 5966.62,
+      "undeliveredBdt": 8137.3,
       "creditNoteBdt": -48.68,
       "matched": true
     },
@@ -537,7 +537,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 36178.17,
-      "undeliveredBdt": 22008.52,
+      "undeliveredBdt": 30346.16,
       "creditNoteBdt": -5173.41,
       "matched": true
     },
@@ -546,7 +546,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 75530.35,
-      "undeliveredBdt": 207593.12,
+      "undeliveredBdt": 212946.11,
       "creditNoteBdt": -530.29,
       "matched": true
     },
@@ -555,7 +555,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 113900.01,
-      "undeliveredBdt": 236558.25,
+      "undeliveredBdt": 241327.77,
       "creditNoteBdt": -8481.47,
       "matched": true
     },
@@ -564,7 +564,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 189430.36,
-      "undeliveredBdt": 444151.37,
+      "undeliveredBdt": 454273.88,
       "creditNoteBdt": -9011.76,
       "matched": true
     },
@@ -573,7 +573,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 8938.85,
-      "undeliveredBdt": 8173.77,
+      "undeliveredBdt": 8869.41,
       "creditNoteBdt": -347.95,
       "matched": true
     },
@@ -627,7 +627,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 1737.6,
-      "undeliveredBdt": 1299.84,
+      "undeliveredBdt": 1613.04,
       "creditNoteBdt": 0,
       "matched": true
     },
@@ -636,7 +636,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 93629.75,
-      "undeliveredBdt": 107616.94,
+      "undeliveredBdt": 110306.98,
       "creditNoteBdt": -3282.83,
       "matched": true
     },
@@ -654,7 +654,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 5671321.65,
-      "undeliveredBdt": 10887062.37,
+      "undeliveredBdt": 11479567.15,
       "creditNoteBdt": -362375.45,
       "matched": true
     },
@@ -663,7 +663,7 @@
       "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 5768671.85,
-      "undeliveredBdt": 10994937.31,
+      "undeliveredBdt": 11590132.13,
       "creditNoteBdt": -365807.83,
       "matched": true
     }
