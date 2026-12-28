@@ -39,6 +39,7 @@ run(process.execPath, ['scripts/generate-snapshots.mjs']);
 const read = (f) => JSON.parse(fs.readFileSync(path.join(root, 'public/data', f), 'utf8'));
 const mtd = read('mtd-snapshot.json');
 const targets = read('targets-snapshot.json');
+const historyPath = path.join(root, 'public/data', 'daily-history.json');
 if (
   !mtd.salesCount ||
   !Number.isFinite(mtd.undeliveredTpTotal) ||
@@ -82,6 +83,125 @@ if (
   throw new Error('Account Wise Tgt Vs Ach targets are missing or the BDT total does not reconcile.');
 }
 const today = getDhakaTodayIso();
+
+function sumRows(rows, nsiKey, tpKey, qtyKey) {
+  return rows.reduce(
+    (total, row) => ({
+      nsi: total.nsi + Number(row[nsiKey] || 0),
+      tp: total.tp + Number(row[tpKey] || 0),
+      qty: total.qty + Number(row[qtyKey] || 0),
+    }),
+    { nsi: 0, tp: 0, qty: 0 }
+  );
+}
+
+function sumRowsByDate(rows, dateKey, nsiKey, tpKey, qtyKey) {
+  const totalsByDate = {};
+  for (const row of rows) {
+    const date = row[dateKey];
+    if (!date) continue;
+    const total = totalsByDate[date] ?? { nsi: 0, tp: 0, qty: 0 };
+    total.nsi += Number(row[nsiKey] || 0);
+    total.tp += Number(row[tpKey] || 0);
+    total.qty += Number(row[qtyKey] || 0);
+    totalsByDate[date] = total;
+  }
+  return totalsByDate;
+}
+
+function roundTotals(totals) {
+  return {
+    nsi: Math.round(totals.nsi * 100) / 100,
+    tp: Math.round(totals.tp * 100) / 100,
+    qty: Math.round(totals.qty * 100) / 100,
+  };
+}
+
+const oldDailyHistory = fs.existsSync(historyPath)
+  ? JSON.parse(fs.readFileSync(historyPath, 'utf8'))
+  : { days: {} };
+if (
+  !oldDailyHistory ||
+  typeof oldDailyHistory !== 'object' ||
+  !oldDailyHistory.days ||
+  typeof oldDailyHistory.days !== 'object' ||
+  Array.isArray(oldDailyHistory.days)
+) {
+  throw new Error('daily-history.json is invalid; refusing to overwrite daily history.');
+}
+
+const days = oldDailyHistory.days;
+const sales = sumRows(mtd.sales, 'nsi', 'tp', 'qty');
+const undelivered = sumRows(mtd.undelivered, 'undeliveredNsi', 'undeliveredTp', 'undeliveredQty');
+const salesDiagnostic = mtd.diagnostics.find((diagnostic) =>
+  /sales/i.test(diagnostic.sheetName)
+);
+const undeliveredDiagnostic = mtd.diagnostics.find((diagnostic) =>
+  /undelivered/i.test(diagnostic.sheetName)
+);
+const salesHasDate = Boolean(
+  salesDiagnostic?.mapped.date
+);
+const undeliveredHasDate = Boolean(undeliveredDiagnostic?.mapped.invoiceDate);
+const salesByDate = sumRowsByDate(mtd.sales, 'date', 'nsi', 'tp', 'qty');
+const undeliveredByDate = sumRowsByDate(
+  mtd.undelivered,
+  'date',
+  'undeliveredNsi',
+  'undeliveredTp',
+  'undeliveredQty'
+);
+
+if (salesHasDate) {
+  for (const [date, totals] of Object.entries(salesByDate)) {
+    days[date] = {
+      ...days[date],
+      salesDaily: roundTotals(totals),
+    };
+  }
+}
+if (undeliveredHasDate) {
+  for (const [date, totals] of Object.entries(undeliveredByDate)) {
+    days[date] = {
+      ...days[date],
+      undeliveredDaily: roundTotals(totals),
+    };
+  }
+}
+
+const previousSalesDate = Object.keys(days)
+  .filter(
+    (date) =>
+      date < today &&
+      date.slice(0, 7) === today.slice(0, 7) &&
+      days[date]?.salesTillDate
+  )
+  .sort()
+  .pop();
+const previousSales = previousSalesDate ? days[previousSalesDate].salesTillDate : null;
+const salesDaily = salesHasDate
+  ? salesByDate[today] ?? { nsi: 0, tp: 0, qty: 0 }
+  : {
+      nsi: sales.nsi - Number(previousSales?.nsi || 0),
+      tp: sales.tp - Number(previousSales?.tp || 0),
+      qty: sales.qty - Number(previousSales?.qty || 0),
+    };
+days[today] = {
+  ...days[today],
+  salesTillDate: roundTotals(sales),
+  undeliveredTillDate: roundTotals(undelivered),
+  salesDaily: roundTotals(salesDaily),
+  undeliveredDaily: undeliveredHasDate
+    ? roundTotals(undeliveredByDate[today] ?? { nsi: 0, tp: 0, qty: 0 })
+    : roundTotals(undelivered),
+};
+const dailyHistory = {
+  generatedAt: new Date().toISOString(),
+  timeZone: 'Asia/Dhaka',
+  days,
+};
+fs.writeFileSync(historyPath, JSON.stringify(dailyHistory));
+console.log(`  -> daily-history.json: ${Object.keys(days).length} dates, updated=${today}`);
 
 if (dryRun) {
   console.log(`Dry run OK. Data as of ${today}; skipped git add/commit/push.`);

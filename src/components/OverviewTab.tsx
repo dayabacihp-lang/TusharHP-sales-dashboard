@@ -4,23 +4,21 @@ import {
   BarChart,
   CartesianGrid,
   Legend,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 import {
-  Activity,
-  CalendarClock,
   Layers,
   PackageCheck,
   Target,
   TrendingUp,
-  Gauge,
-  Zap,
 } from 'lucide-react';
 import type {
   CollaborationMetrics,
+  DailyHistorySnapshot,
   DimensionBreakdownRow,
   SalesLineItem,
   TimePaceContext,
@@ -30,7 +28,7 @@ import {
   formatBdtFull,
   formatNumberFull,
   formatPct,
-  formatSignedPp,
+  formatSignedPct,
 } from '../lib/formatters';
 import { PaceBar } from './PaceBar';
 import { useIsMobile } from '../lib/useIsMobile';
@@ -40,6 +38,7 @@ import { BreakdownTable } from './BreakdownTable';
 interface OverviewTabProps {
   metrics: CollaborationMetrics;
   pace: TimePaceContext;
+  dailyHistory: DailyHistorySnapshot | null;
   salesRows: SalesLineItem[];
   partyRows: DimensionBreakdownRow[];
   onSelectParty: (party: string) => void;
@@ -57,6 +56,7 @@ const TARGET_SOURCE_LABEL: Record<CollaborationMetrics['targetSource'], string> 
 export const OverviewTab: React.FC<OverviewTabProps> = ({
   metrics,
   pace,
+  dailyHistory,
   salesRows,
   partyRows,
   onSelectParty,
@@ -70,6 +70,52 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     Undelivered: Math.round(r.undeliveredNsi),
     Target: Math.round(r.targetNsi),
   }));
+  const lastRecordedDate =
+    Object.entries(dailyHistory?.days ?? {})
+      .filter(
+        ([date, day]) =>
+          date <= pace.asOfDate &&
+          [day.salesDaily, day.undeliveredDaily].some(
+            (totals) => totals && (totals.nsi !== 0 || totals.tp !== 0 || totals.qty !== 0)
+          )
+      )
+      .map(([date]) => date)
+      .sort()
+      .pop() ?? pace.asOfDate;
+  const dailyChart = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(`${lastRecordedDate}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() - 6 + index);
+    const isoDate = date.toISOString().slice(0, 10);
+    const historyDay = dailyHistory?.days[isoDate];
+    const weekday = date.toLocaleDateString('en-US', {
+      weekday: 'short',
+      timeZone: 'UTC',
+    });
+    return {
+      date: isoDate,
+      label: `${weekday} ${Number(isoDate.slice(8, 10))}`,
+      sales: historyDay?.salesDaily?.nsi ?? 0,
+      salesQty: historyDay?.salesDaily?.qty ?? 0,
+      salesTp: historyDay?.salesDaily?.tp ?? 0,
+      undelivered: historyDay?.undeliveredDaily?.nsi ?? 0,
+      undeliveredQty: historyDay?.undeliveredDaily?.qty ?? 0,
+      undeliveredTp: historyDay?.undeliveredDaily?.tp ?? 0,
+    };
+  });
+  const lastDay = dailyChart[dailyChart.length - 1];
+  const averageDailySales = dailyChart.reduce((total, day) => total + day.sales, 0) / dailyChart.length;
+  const averageDailyUndelivered =
+    dailyChart.reduce((total, day) => total + day.undelivered, 0) / dailyChart.length;
+  const lastDayVsAverage =
+    averageDailySales > 0 ? lastDay.sales / averageDailySales - 1 : null;
+
+  const formatDailyBdt = (value: number) => {
+    const abs = Math.abs(value);
+    const sign = value < 0 ? '-' : '';
+    if (abs >= 1e7) return `${sign}${(abs / 1e7).toFixed(2)} Cr`;
+    if (abs >= 1e5) return `${sign}${(abs / 1e5).toFixed(2)} L`;
+    return `${sign}${Math.round(abs).toLocaleString('en-IN')}`;
+  };
 
   let carryoverShortfall = 0;
   const weeklyChart = Array.from({ length: 4 }, (_, index) => {
@@ -187,108 +233,119 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         />
       </div>
 
-      {/* Row 2: Time-Pass, Projection & RDR */}
-      <div className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
-        <KpiCard
-          title="Pace Variance (vs Time)"
-          value={formatSignedPp(metrics.paceVarianceCombinedPct)}
-          accent={
-            metrics.paceVarianceCombinedPct === null
-              ? 'slate'
-              : metrics.paceVarianceCombinedPct >= 0
-                ? 'emerald'
-                : 'rose'
-          }
-          icon={<Gauge className="h-4 w-4" />}
-          badge={{ text: `${formatPct(pace.timeElapsedPct)} Elapsed`, tone: 'neutral' }}
-          subtitle={`Combined Ach vs Day ${pace.daysElapsed}/${pace.totalDaysInMonth}`}
-          footer={
-            <span>
-              Actual-only variance:{' '}
-              <strong
-                className={
-                  metrics.paceVarianceActualPct !== null && metrics.paceVarianceActualPct >= 0
-                    ? 'text-emerald-600'
-                    : 'text-rose-600'
-                }
+      {/* Last 7 Days Sales & Undelivered Performance */}
+      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
+        <div className="mb-3">
+          <h3 className="text-sm font-bold text-slate-900">
+            Last 7 Days Sales &amp; Undelivered Performance
+          </h3>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          <div className="min-w-0 rounded-lg border border-blue-100 bg-blue-50/50 p-3">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+              Last Day Sales
+            </p>
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-1">
+              <strong className="text-base font-bold tabular-nums text-slate-900">
+                {formatDailyBdt(lastDay.sales)}
+              </strong>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                  lastDayVsAverage === null
+                    ? 'bg-slate-100 text-slate-500'
+                    : lastDayVsAverage >= 0
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-rose-100 text-rose-700'
+                }`}
               >
-                {formatSignedPp(metrics.paceVarianceActualPct)}
-              </strong>
-            </span>
-          }
-        />
-
-        <KpiCard
-          title="Projected EOM NSI"
-          value={formatBdtCompact(metrics.projectedEomCombinedNsi)}
-          accent="indigo"
-          icon={<Activity className="h-4 w-4" />}
-          badge={
-            metrics.projectedEomAchPct !== null
-              ? {
-                  text: `${formatPct(metrics.projectedEomAchPct)} of Tgt`,
-                  tone: metrics.projectedEomAchPct >= 1 ? 'positive' : 'warning',
-                }
-              : undefined
-          }
-          subtitle={`Based on Combined run rate / day`}
-          footer={
-            <span>
-              Actual-only EOM:{' '}
-              <strong className="text-slate-800">
-                {formatBdtCompact(metrics.projectedEomActualNsi)}
-              </strong>
-            </span>
-          }
-        />
-
-        <KpiCard
-          title="RDR · Before Undelivered"
-          value={
-            metrics.rdrBeforeUndelivered !== null
-              ? `${formatBdtCompact(metrics.rdrBeforeUndelivered)}/d`
-              : '—'
-          }
-          accent="rose"
-          icon={<CalendarClock className="h-4 w-4" />}
-          subtitle={`Gap ${formatBdtCompact(metrics.gapBeforeUndelivered)} ÷ ${pace.daysRemaining}d left`}
-          footer={
-            <span>
-              Current billed rate:{' '}
-              <strong className="text-slate-800">
-                {formatBdtCompact(metrics.currentDailyRunRate)}/d
-              </strong>
-            </span>
-          }
-        />
-
-        <KpiCard
-          title="RDR · After Undelivered"
-          value={
-            metrics.rdrAfterUndelivered !== null
-              ? `${formatBdtCompact(metrics.rdrAfterUndelivered)}/d`
-              : '—'
-          }
-          accent="emerald"
-          icon={<Zap className="h-4 w-4" />}
-          badge={
-            metrics.rdrBeforeUndelivered !== null &&
-            metrics.rdrAfterUndelivered !== null &&
-            metrics.rdrBeforeUndelivered > metrics.rdrAfterUndelivered
-              ? {
-                  text: `-${formatBdtCompact(
-                    metrics.rdrBeforeUndelivered - metrics.rdrAfterUndelivered
-                  )}/d`,
-                  tone: 'positive',
-                }
-              : undefined
-          }
-          subtitle={`Gap ${formatBdtCompact(metrics.gapAfterUndelivered)} ÷ ${pace.daysRemaining}d left`}
-          footer={
-            <span>Required daily pace after committed undelivered</span>
-          }
-        />
-      </div>
+                {lastDayVsAverage === null ? '— vs avg' : `${formatSignedPct(lastDayVsAverage)} vs avg`}
+              </span>
+            </div>
+            <p className="mt-1 text-[10px] text-slate-500 tabular-nums">
+              {lastDay.date} · QTY {formatNumberFull(lastDay.salesQty)} · TP {formatDailyBdt(lastDay.salesTp)}
+            </p>
+          </div>
+          <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+              7-Day Avg Sales
+            </p>
+            <strong className="mt-1 block text-base font-bold tabular-nums text-slate-900">
+              {formatDailyBdt(averageDailySales)}
+            </strong>
+            <p className="mt-1 text-[10px] text-slate-500">/ day</p>
+          </div>
+          <div className="min-w-0 rounded-lg border border-amber-100 bg-amber-50/50 p-3">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+              Last Day Undelivered
+            </p>
+            <strong className="mt-1 block text-base font-bold tabular-nums text-slate-900">
+              {formatDailyBdt(lastDay.undelivered)}
+            </strong>
+            <p className="mt-1 text-[10px] text-slate-500 tabular-nums">
+              QTY {formatNumberFull(lastDay.undeliveredQty)} · TP {formatDailyBdt(lastDay.undeliveredTp)}
+            </p>
+          </div>
+          <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+              7-Day Avg Undelivered
+            </p>
+            <strong className="mt-1 block text-base font-bold tabular-nums text-slate-900">
+              {formatDailyBdt(averageDailyUndelivered)}
+            </strong>
+            <p className="mt-1 text-[10px] text-slate-500">/ day</p>
+          </div>
+        </div>
+        <div className="mt-4 h-[245px] w-full sm:h-[280px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={dailyChart} margin={{ top: 22, right: 8, left: 0, bottom: 0 }} barGap={4}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+              <XAxis
+                dataKey="label"
+                tick={{ fontSize: 10, fill: '#64748b' }}
+                tickLine={false}
+                axisLine={{ stroke: '#e2e8f0' }}
+              />
+              <YAxis
+                tickFormatter={(value) => formatDailyBdt(Number(value))}
+                tick={{ fontSize: 10, fill: '#64748b' }}
+                tickLine={false}
+                axisLine={false}
+                width={isMobile ? 48 : 58}
+              />
+              <Tooltip
+                labelFormatter={(_, payload) => payload?.[0]?.payload?.date ?? ''}
+                formatter={(value: unknown, name: string) => [
+                  formatDailyBdt(Number(value)),
+                  name,
+                ]}
+                contentStyle={{
+                  borderRadius: 10,
+                  border: '1px solid #e2e8f0',
+                  boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
+                  fontSize: 11,
+                }}
+              />
+              <Legend wrapperStyle={{ fontSize: 11, paddingTop: 4 }} />
+              <Bar dataKey="sales" name="Sales" fill="#2563eb" radius={[3, 3, 0, 0]}>
+                <LabelList
+                  dataKey="sales"
+                  position="top"
+                  formatter={(value: number) => formatDailyBdt(value)}
+                  style={{ fill: '#334155', fontSize: 9, fontWeight: 600 }}
+                />
+              </Bar>
+              <Bar dataKey="undelivered" name="Undelivered" fill="#f59e0b" radius={[3, 3, 0, 0]}>
+                <LabelList
+                  dataKey="undelivered"
+                  position="top"
+                  formatter={(value: number) => formatDailyBdt(value)}
+                  style={{ fill: '#334155', fontSize: 9, fontWeight: 600 }}
+                />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">

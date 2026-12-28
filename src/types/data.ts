@@ -69,6 +69,25 @@ export interface MtdSnapshot {
   undelivered: UndeliveredLineItem[];
 }
 
+export interface DailyHistoryTotals {
+  nsi: number;
+  tp: number;
+  qty: number;
+}
+
+export interface DailyHistoryDay {
+  salesTillDate?: DailyHistoryTotals;
+  undeliveredTillDate?: DailyHistoryTotals;
+  salesDaily?: DailyHistoryTotals;
+  undeliveredDaily?: DailyHistoryTotals;
+}
+
+export interface DailyHistorySnapshot {
+  generatedAt: string;
+  timeZone: string;
+  days: Record<string, DailyHistoryDay>;
+}
+
 export interface HistoryMonthBucket {
   yearMonth: string; // YYYY-MM
   fyLabel: string; // e.g., FY 2025-26

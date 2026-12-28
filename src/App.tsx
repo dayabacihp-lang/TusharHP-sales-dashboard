@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type {
   DimensionBreakdownRow,
+  DailyHistorySnapshot,
   HistorySnapshot,
   MtdSnapshot,
   TargetsSnapshot,
@@ -140,6 +141,7 @@ function setSheetDimensionShares(rows: DimensionBreakdownRow[]): DimensionBreakd
 export default function App() {
   const [mtd, setMtd] = useState<MtdSnapshot | null>(null);
   const [history, setHistory] = useState<HistorySnapshot | null>(null);
+  const [dailyHistory, setDailyHistory] = useState<DailyHistorySnapshot | null>(null);
   const [targets, setTargets] = useState<TargetsSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -162,24 +164,27 @@ export default function App() {
     let active = true;
     async function loadSnapshots() {
       try {
-        const [mtdRes, histRes, tgtRes] = await Promise.all([
+        const [mtdRes, histRes, dailyHistRes, tgtRes] = await Promise.all([
           fetch('/data/mtd-snapshot.json'),
           fetch('/data/history-snapshot.json'),
+          fetch('/data/daily-history.json'),
           fetch('/data/targets-snapshot.json', { cache: 'no-cache' }),
         ]);
-        if (!mtdRes.ok || !histRes.ok || !tgtRes.ok) {
+        if (!mtdRes.ok || !histRes.ok || !dailyHistRes.ok || !tgtRes.ok) {
           throw new Error(
-            'Initial JSON snapshots could not be loaded from public/data/. Run `npm run sync-data`.'
+            'Initial JSON snapshots could not be loaded from public/data/. Run `npm run sync`.'
           );
         }
-        const [mtdJson, histJson, tgtJson] = (await Promise.all([
+        const [mtdJson, histJson, dailyHistJson, tgtJson] = (await Promise.all([
           mtdRes.json(),
           histRes.json(),
+          dailyHistRes.json(),
           tgtRes.json(),
-        ])) as [MtdSnapshot, HistorySnapshot, TargetsSnapshot];
+        ])) as [MtdSnapshot, HistorySnapshot, DailyHistorySnapshot, TargetsSnapshot];
         if (!active) return;
         setMtd(mtdJson);
         setHistory(histJson);
+        setDailyHistory(dailyHistJson);
         setTargets(tgtJson);
       } catch (e) {
         if (!active) return;
@@ -726,6 +731,7 @@ export default function App() {
           <OverviewTab
             metrics={metrics}
             pace={pace}
+            dailyHistory={dailyHistory}
             salesRows={filteredSales}
             partyRows={partyRows}
             onSelectParty={(p) => setPartyFilter(p === partyFilter ? 'ALL' : p)}
