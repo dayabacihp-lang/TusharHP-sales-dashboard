@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   RotateCcw,
   Search,
-  Settings2,
   Tag,
   Upload,
   UserRound,
@@ -19,6 +18,7 @@ import type {
   DailyHistorySnapshot,
   HistorySnapshot,
   MtdSnapshot,
+  TargetRow,
   TargetsSnapshot,
   TimePaceContext,
 } from './types/data';
@@ -35,14 +35,12 @@ import {
 import { normalizePartyName } from './lib/columnMapper';
 import { formatPct } from './lib/formatters';
 import { OverviewTab } from './components/OverviewTab';
-import { TusharPerformanceBar } from './components/TusharPerformanceBar';
 import { PartiesTab } from './components/PartiesTab';
 import { BrandsSkusTab } from './components/BrandsSkusTab';
 import { HistoryTab } from './components/HistoryTab';
-import { TargetsMappingTab } from './components/TargetsMappingTab';
 import { UploadModal } from './components/UploadModal';
 
-type TabKey = 'overview' | 'tushar' | 'parties' | 'brands' | 'history' | 'targets';
+type TabKey = 'overview' | 'tushar' | 'parties' | 'brands' | 'history';
 
 const TABS: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
   { key: 'overview', label: 'PREVIEW', icon: <LayoutDashboard className="h-4 w-4" /> },
@@ -50,7 +48,6 @@ const TABS: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
   { key: 'parties', label: 'Key Accounts', icon: <Building2 className="h-4 w-4" /> },
   { key: 'brands', label: 'Brands & SKUs', icon: <Tag className="h-4 w-4" /> },
   { key: 'history', label: 'Historical (YTD & MoM)', icon: <History className="h-4 w-4" /> },
-  { key: 'targets', label: 'Targets & Mapping', icon: <Settings2 className="h-4 w-4" /> },
 ];
 
 function applySheetDimensionValues(
@@ -209,8 +206,25 @@ export default function App() {
     mtd?.sales.forEach((r) => s.add(r.party));
     mtd?.undelivered.forEach((r) => s.add(r.party));
     history?.partyDirectory.forEach((p) => s.add(p));
+    targets?.accountWiseTargets.forEach((row) => s.add(row.partyName));
     return [...s].sort();
-  }, [mtd, history]);
+  }, [mtd, history, targets]);
+  const tusharPartyOptions = useMemo(
+    () =>
+      [
+        ...new Set(
+          (targets?.tusharPerformance?.parties ?? []).map((row) =>
+            normalizePartyName(row.partyName)
+          )
+        ),
+      ].sort(),
+    [targets]
+  );
+  const tusharPartyKeys = useMemo(
+    () => new Set(tusharPartyOptions.map((party) => normalizePartyName(party))),
+    [tusharPartyOptions]
+  );
+  const visiblePartyOptions = tab === 'tushar' ? tusharPartyOptions : partyOptions;
 
   const brandOptions = useMemo(() => {
     const s = new Set<string>();
@@ -293,6 +307,34 @@ export default function App() {
       })),
     [accountWiseTargets]
   );
+  const tusharAccountTargetRows = useMemo<TargetRow[]>(
+    () =>
+      (targets?.tusharPerformance?.parties ?? []).map((row) => ({
+        month: 'ALL',
+        partyName: normalizePartyName(row.partyName),
+        brand: 'ALL',
+        sku: 'ALL',
+        targetQty: 0,
+        targetNsi: row.targetBdt,
+        targetTp: 0,
+      })),
+    [targets]
+  );
+  const tusharTargetRows = useMemo<TargetRow[]>(
+    () => [
+      ...tusharAccountTargetRows,
+      ...(targets?.tusharPerformance?.brandWiseTargets ?? []).map((row) => ({
+        month: 'ALL',
+        partyName: 'ALL',
+        brand: row.brandName,
+        sku: 'ALL',
+        targetQty: 0,
+        targetNsi: row.targetBdt,
+        targetTp: 0,
+      })),
+    ],
+    [targets, tusharAccountTargetRows]
+  );
   const selectedAccountWiseTargets = useMemo(() => {
     if (partyFilter === 'ALL') return accountWiseTargets;
     const selectedParty = normalizePartyName(partyFilter);
@@ -340,6 +382,35 @@ export default function App() {
   const metrics = useMemo(
     () => computeCollaborationMetrics(filteredSales, filteredUndelivered, activeTarget, pace),
     [filteredSales, filteredUndelivered, activeTarget, pace]
+  );
+  const tusharSales = useMemo(
+    () =>
+      filteredSales.filter((row) =>
+        tusharPartyKeys.has(normalizePartyName(row.party, row.customerCode))
+      ),
+    [filteredSales, tusharPartyKeys]
+  );
+  const tusharUndelivered = useMemo(
+    () =>
+      filteredUndelivered.filter((row) =>
+        tusharPartyKeys.has(normalizePartyName(row.party, row.customerCode))
+      ),
+    [filteredUndelivered, tusharPartyKeys]
+  );
+  const tusharTarget = useMemo(
+    () =>
+      resolveTarget(
+        tusharTargetRows,
+        pace.yearMonth,
+        partyFilter,
+        brandFilter,
+        skuFilter
+      ),
+    [tusharTargetRows, pace.yearMonth, partyFilter, brandFilter, skuFilter]
+  );
+  const tusharMetrics = useMemo(
+    () => computeCollaborationMetrics(tusharSales, tusharUndelivered, tusharTarget, pace),
+    [tusharSales, tusharUndelivered, tusharTarget, pace]
   );
 
   const priorMonth = useMemo(
@@ -401,6 +472,60 @@ export default function App() {
       partyFilter,
     ]
   );
+  const tusharPartyRows = useMemo(
+    () =>
+      setSheetDimensionShares(
+        buildDimensionBreakdown(
+          'party',
+          tusharSales,
+          tusharUndelivered,
+          tusharAccountTargetRows,
+          pace,
+          priorMonth,
+          'ALL',
+          'ALL'
+        ).filter(
+          (row) =>
+            partyFilter === 'ALL' ||
+            normalizePartyName(row.key) === normalizePartyName(partyFilter)
+        )
+      ),
+    [
+      tusharSales,
+      tusharUndelivered,
+      tusharAccountTargetRows,
+      pace,
+      priorMonth,
+      partyFilter,
+    ]
+  );
+  const tusharDailyHistory = useMemo<DailyHistorySnapshot | null>(() => {
+    if (!mtd) return null;
+    const days: DailyHistorySnapshot['days'] = {};
+    for (const row of tusharSales) {
+      const day = days[row.date] ?? {};
+      const totals = day.salesDaily ?? { nsi: 0, tp: 0, qty: 0 };
+      totals.nsi += row.nsi;
+      totals.tp += row.tp;
+      totals.qty += row.qty;
+      day.salesDaily = totals;
+      days[row.date] = day;
+    }
+    for (const row of tusharUndelivered) {
+      const day = days[row.date] ?? {};
+      const totals = day.undeliveredDaily ?? { nsi: 0, tp: 0, qty: 0 };
+      totals.nsi += row.undeliveredNsi;
+      totals.tp += row.undeliveredTp;
+      totals.qty += row.undeliveredQty;
+      day.undeliveredDaily = totals;
+      days[row.date] = day;
+    }
+    return {
+      generatedAt: mtd.generatedAt,
+      timeZone: pace.timeZone,
+      days,
+    };
+  }, [mtd, pace.timeZone, tusharSales, tusharUndelivered]);
 
   const brandWiseTargetRows = useMemo(
     () =>
@@ -527,6 +652,16 @@ export default function App() {
     setSkuFilter('ALL');
     setSearch('');
   };
+  const changeTab = (nextTab: TabKey) => {
+    if (
+      nextTab === 'tushar' &&
+      partyFilter !== 'ALL' &&
+      !tusharPartyKeys.has(normalizePartyName(partyFilter))
+    ) {
+      setPartyFilter('ALL');
+    }
+    setTab(nextTab);
+  };
 
   const updateTargets = (snapshot: TargetsSnapshot) => {
     setTargets((current) => ({
@@ -556,13 +691,6 @@ export default function App() {
       </div>
     );
   }
-
-  const allDiagnostics = [
-    ...mtd.diagnostics,
-    // Show representative historical formats (standardized + Master Nov 2026)
-    ...(history.diagnostics.slice(0, 1) ?? []),
-    ...(history.diagnostics.filter((d) => d.sheetName.toLowerCase() === 'master').slice(0, 1) ?? []),
-  ];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
@@ -616,7 +744,7 @@ export default function App() {
               return (
                 <button
                   key={t.key}
-                  onClick={() => setTab(t.key)}
+                  onClick={() => changeTab(t.key)}
                   className={`inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-xs font-semibold transition-colors ${
                     active
                       ? 'border-blue-600 text-blue-700'
@@ -668,8 +796,10 @@ export default function App() {
               onChange={(e) => setPartyFilter(e.target.value)}
               className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none min-w-0 flex-1 sm:max-w-[200px]"
             >
-              <option value="ALL">All Accounts ({partyOptions.length})</option>
-              {partyOptions.map((p) => (
+              <option value="ALL">
+                {tab === 'tushar' ? 'All Tushar Accounts' : 'All Accounts'} ({visiblePartyOptions.length})
+              </option>
+              {visiblePartyOptions.map((p) => (
                 <option key={p} value={p}>
                   {p}
                 </option>
@@ -749,7 +879,16 @@ export default function App() {
         )}
 
         {tab === 'tushar' && targets.tusharPerformance && (
-          <TusharPerformanceBar performance={targets.tusharPerformance} pace={pace} />
+          <OverviewTab
+            metrics={tusharMetrics}
+            pace={pace}
+            dailyHistory={tusharDailyHistory}
+            salesRows={tusharSales}
+            partyRows={tusharPartyRows}
+            onSelectParty={(party) =>
+              setPartyFilter(party === partyFilter ? 'ALL' : party)
+            }
+          />
         )}
 
         {tab === 'tushar' && !targets.tusharPerformance && (
@@ -792,18 +931,6 @@ export default function App() {
           />
         )}
 
-        {tab === 'targets' && (
-          <TargetsMappingTab
-            targetsSnapshot={targets}
-            diagnostics={allDiagnostics}
-            defaultMonth={pace.yearMonth}
-            asOfDate={mtd.asOfDate}
-            timeElapsedPct={pace.timeElapsedPct}
-            partyOptions={partyOptions}
-            brandOptions={brandOptions}
-            onUpdateTargets={setTargets}
-          />
-        )}
       </main>
 
       {/* Footer */}
