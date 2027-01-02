@@ -5,7 +5,7 @@ Live Dashboard URL : https://tusharhp-sales-dashboard.dayabacihp.workers.dev
 GitHub Repository  : dayabacihp-lang/TusharHP-sales-dashboard (Private)
 Local Workspace    : E:\Dashbord
 Timezone           : Asia/Dhaka
-Last Updated       : December 24, 2026
+Last Updated       : January 2, 2027
 
 --------------------------------------------------------------
 1. ORIGINAL GOAL & STRICT SCOPE
@@ -26,19 +26,19 @@ Last Updated       : December 24, 2026
 --------------------------------------------------------------
 3. DATA SOURCES (E:\Dashbord)
 --------------------------------------------------------------
-1) Till Date.xlsx (updated every morning)
+1) Data_Source_Updated.xlsx (updated every morning)
    - Sheet: Sales Till Date (QTY, NSI, TP)
    - Sheet: Undelivered Till Date
 
-2) Sales Data_July'2025 to Nov'2026/
+2) Sales Data_July'2025 to Dec'2026/
    - Historical Excel files powering YTD, MoM, and historical MTD comparisons.
 
-3) Target_Setup.xlsx
+3) Data_Source_Updated.xlsx
    - Sheet: Account Wise Tgt Vs Ach
-     Fixed party-wise December targets (entered in Million, converted to BDT x 1,000,000).
+     January 2027 party-wise targets (plain BDT).
      Serves as the single source of truth for the PREVIEW tab Monthly Target (NSI) and Time-Pass calculations.
    - Sheet: Brand Wise
-     Fixed brand-wise December targets and reference Till Date achievement (entered in Million, converted to BDT x 1,000,000).
+     January 2027 brand-wise targets and reference Till Date achievement (plain BDT).
    - Sheet: Account Wise Collection
      Daily party-wise collection history posted every morning.
      Displayed strictly as a clean, searchable history panel (no collection-vs-target ratios or extra KPIs).

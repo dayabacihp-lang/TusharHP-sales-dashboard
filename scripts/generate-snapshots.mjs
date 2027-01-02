@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(ROOT, 'public', 'data');
 const SRC = process.env.DASHBOARD_SRC || ROOT;
 const DATA_SOURCE_PATH = path.join(SRC, 'Data_Source_Updated.xlsx');
-const HISTORY_ROOT = path.join(SRC, "Sales Data_July'2025 to Nov'2026");
+const HISTORY_ROOT = path.join(SRC, "Sales Data_July'2025 to Dec'2026");
 const PARTY_MAP_PATH = path.join(ROOT, 'src', 'lib', 'partyMap.json');
 
 const partyMapConfig = JSON.parse(fs.readFileSync(PARTY_MAP_PATH, 'utf8'));
@@ -562,7 +562,7 @@ function processMtd() {
 }
 
 function processHistory() {
-  console.log("Scanning Sales Data_July'2025 to Nov'2026...");
+  console.log("Scanning Sales Data_July'2025 to Dec'2026...");
   const files = walkXlsxFiles(HISTORY_ROOT);
   const monthBuckets = new Map();
   const diagnostics = [];

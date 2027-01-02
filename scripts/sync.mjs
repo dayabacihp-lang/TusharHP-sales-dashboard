@@ -23,7 +23,7 @@ function getDhakaTodayIso() {
   return `${year}-${month}-${day}`;
 }
 
-const need = ['Data_Source_Updated.xlsx', "Sales Data_July'2025 to Nov'2026"];
+const need = ['Data_Source_Updated.xlsx', "Sales Data_July'2025 to Dec'2026"];
 const missing = need.filter((n) => !fs.existsSync(path.join(src, n)));
 if (missing.length) throw new Error(`Missing in ${src}: ${missing.join(', ')}`);
 
@@ -41,7 +41,10 @@ const mtd = read('mtd-snapshot.json');
 const targets = read('targets-snapshot.json');
 const historyPath = path.join(root, 'public/data', 'daily-history.json');
 if (
-  !mtd.salesCount ||
+  !Array.isArray(mtd.sales) ||
+  mtd.salesCount !== mtd.sales.length ||
+  !Array.isArray(mtd.diagnostics) ||
+  !mtd.diagnostics.some((diagnostic) => /sales/i.test(diagnostic.sheetName)) ||
   !Number.isFinite(mtd.undeliveredTpTotal) ||
   !read('history-snapshot.json').monthCount ||
   !Array.isArray(targets.targets) ||
