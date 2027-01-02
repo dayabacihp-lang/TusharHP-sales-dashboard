@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T07:43:48.598Z",
+  "generatedAt": "2027-01-02T07:58:32.763Z",
   "sourceFile": "Data_Source_Updated.xlsx",
   "sheetName": "Not present",
   "isScaffoldedBaseline": false,
@@ -655,6 +655,7 @@
     "brandWiseTargets": [
       {
         "brandName": "Twinkle Pant Diaper",
+        "rowType": "brand",
         "targetBdt": 1984827.8912930985,
         "targetPresent": true,
         "salesNsi": 0,
@@ -662,10 +663,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Twinkle Belt Diaper",
+        "rowType": "brand",
         "targetBdt": 715177.2078333108,
         "targetPresent": true,
         "salesNsi": 0,
@@ -673,10 +677,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Baby Diaper",
+        "rowType": "subtotal",
         "targetBdt": 2700005.0991264093,
         "targetPresent": true,
         "salesNsi": 0,
@@ -684,10 +691,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Twinkle Baby Feeder",
+        "rowType": "brand",
         "targetBdt": 25940.823920141243,
         "targetPresent": true,
         "salesNsi": 0,
@@ -695,10 +705,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Twinkle Feeder Nipple",
+        "rowType": "brand",
         "targetBdt": 0,
         "targetPresent": false,
         "salesNsi": 0,
@@ -706,10 +719,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": null
       },
       {
         "brandName": "Baby Feeding Solutions",
+        "rowType": "subtotal",
         "targetBdt": 25940.823920141243,
         "targetPresent": true,
         "salesNsi": 0,
@@ -717,10 +733,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Twinkle Baby Wipes Jar",
+        "rowType": "brand",
         "targetBdt": 158090.53690964836,
         "targetPresent": true,
         "salesNsi": 0,
@@ -728,10 +747,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Twinkle Baby Wipes Pouch",
+        "rowType": "brand",
         "targetBdt": 0,
         "targetPresent": false,
         "salesNsi": 0,
@@ -739,10 +761,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": null
       },
       {
         "brandName": "Baby Wipes",
+        "rowType": "subtotal",
         "targetBdt": 158090.53690964836,
         "targetPresent": true,
         "salesNsi": 0,
@@ -750,10 +775,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Freedom Intimate Wash",
+        "rowType": "brand",
         "targetBdt": 24266.84754372887,
         "targetPresent": true,
         "salesNsi": 0,
@@ -761,10 +789,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Twinkle Baby soap",
+        "rowType": "brand",
         "targetBdt": 65858.91536501274,
         "targetPresent": true,
         "salesNsi": 0,
@@ -772,10 +803,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Freedom Hair Removal Cream",
+        "rowType": "brand",
         "targetBdt": 11129.578118245377,
         "targetPresent": true,
         "salesNsi": 0,
@@ -783,10 +817,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Savlon Respect Adult Diaper",
+        "rowType": "brand",
         "targetBdt": 33804.16963488694,
         "targetPresent": true,
         "salesNsi": 0,
@@ -794,10 +831,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Angelina",
+        "rowType": "brand",
         "targetBdt": 0,
         "targetPresent": false,
         "salesNsi": 0,
@@ -805,10 +845,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": null
       },
       {
         "brandName": "Super Dry Sanitary Napkin",
+        "rowType": "brand",
         "targetBdt": 0,
         "targetPresent": false,
         "salesNsi": 0,
@@ -816,10 +859,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": null
       },
       {
         "brandName": "ACI Fruit Sal",
+        "rowType": "brand",
         "targetBdt": 1263.0081405690087,
         "targetPresent": true,
         "salesNsi": 0,
@@ -827,10 +873,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Freedom Belt Panty",
+        "rowType": "brand",
         "targetBdt": 251434.82265126283,
         "targetPresent": true,
         "salesNsi": 0,
@@ -838,10 +887,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Freedom Popular",
+        "rowType": "brand",
         "targetBdt": 194548.9815757889,
         "targetPresent": true,
         "salesNsi": 0,
@@ -849,10 +901,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Freedom Wings",
+        "rowType": "brand",
         "targetBdt": 2233657.21701431,
         "targetPresent": true,
         "salesNsi": 0,
@@ -860,10 +915,13 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       },
       {
         "brandName": "Freedom Napkin",
+        "rowType": "subtotal",
         "targetBdt": 2679641.0212413617,
         "targetPresent": true,
         "salesNsi": 0,
@@ -871,7 +929,23 @@
         "salesTp": 0,
         "undeliveredNsi": 0,
         "undeliveredQty": 0,
-        "undeliveredTp": 0
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
+      },
+      {
+        "brandName": "Grand Total",
+        "rowType": "grand_total",
+        "targetBdt": 5700000.000000004,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "combinedNsi": 0,
+        "achievementPct": 0
       }
     ],
     "diagnostics": {
