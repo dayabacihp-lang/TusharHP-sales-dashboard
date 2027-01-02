@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T05:37:53.107Z",
+  "generatedAt": "2027-01-02T07:18:54.892Z",
   "sourceFile": "Data_Source_Updated.xlsx",
   "sheetName": "Not present",
   "isScaffoldedBaseline": false,
@@ -35,7 +35,7 @@
     },
     {
       "partyName": "Meena Bazar",
-      "targetBdt": 1500000.110480706,
+      "targetBdt": 1200000,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -53,7 +53,7 @@
     },
     {
       "partyName": "Agora",
-      "targetBdt": 1000000.875854538,
+      "targetBdt": 1000000,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -62,7 +62,7 @@
     },
     {
       "partyName": "Unimart",
-      "targetBdt": 1000000,
+      "targetBdt": 1200000,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -80,7 +80,7 @@
     },
     {
       "partyName": "Apon Family Mart",
-      "targetBdt": 600000,
+      "targetBdt": 800000,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -107,7 +107,7 @@
     },
     {
       "partyName": "Asmi Super Shop",
-      "targetBdt": 99999.99999999999,
+      "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -116,7 +116,7 @@
     },
     {
       "partyName": "Akij Lifecare",
-      "targetBdt": 95083.24306673593,
+      "targetBdt": 1420000,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -161,7 +161,7 @@
     },
     {
       "partyName": "Lavender",
-      "targetBdt": 21028,
+      "targetBdt": 30000,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -179,7 +179,7 @@
     },
     {
       "partyName": "Nadia Pharma",
-      "targetBdt": 16822.4,
+      "targetBdt": 20000,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -215,7 +215,7 @@
     },
     {
       "partyName": "Aster Pharmacy",
-      "targetBdt": 9462.599999999999,
+      "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -224,7 +224,7 @@
     },
     {
       "partyName": "Bee",
-      "targetBdt": 3154.2,
+      "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -233,7 +233,7 @@
     },
     {
       "partyName": "Genius",
-      "targetBdt": 3154.2,
+      "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -242,7 +242,7 @@
     },
     {
       "partyName": "Seven Star Enterprise",
-      "targetBdt": 3154.2,
+      "targetBdt": 10000,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -251,7 +251,7 @@
     },
     {
       "partyName": "Wholesale Club",
-      "targetBdt": 3154.2,
+      "targetBdt": 0,
       "referenceAchievementBdt": 0,
       "salesBdt": 0,
       "undeliveredBdt": 0,
@@ -277,7 +277,7 @@
       "matched": false
     }
   ],
-  "accountWiseTargetTotalBdt": 32000001.43,
+  "accountWiseTargetTotalBdt": 33324987.4,
   "brandWiseTargets": [
     {
       "brandName": "Twinkle Pant Diaper",
@@ -460,6 +460,448 @@
       "matched": false
     }
   ],
+  "tusharPerformance": {
+    "owner": "Tushar",
+    "assignedPartyCount": 15,
+    "parties": [
+      {
+        "partyName": "Meena Bazar",
+        "targetBdt": 1200000,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "Agora",
+        "targetBdt": 1000000,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "Unimart",
+        "targetBdt": 1200000,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "Apon Family Mart",
+        "targetBdt": 800000,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "Asmi Super Shop",
+        "targetBdt": 0,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "Akij Lifecare",
+        "targetBdt": 1420000,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "Lavender",
+        "targetBdt": 30000,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "Nadia Pharma",
+        "targetBdt": 20000,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "Aster Pharmacy",
+        "targetBdt": 0,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "Bee",
+        "targetBdt": 0,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "Genius",
+        "targetBdt": 0,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "Seven Star Enterprise",
+        "targetBdt": 10000,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "Wholesale Club",
+        "targetBdt": 0,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "BRS Super Shop Ltd",
+        "targetBdt": 0,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      },
+      {
+        "partyName": "UNMAPPED MODERN TRADE",
+        "targetBdt": 0,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0,
+        "matched": false
+      }
+    ],
+    "totals": {
+      "targetNsi": 5680000,
+      "salesNsi": 0,
+      "salesQty": 0,
+      "salesTp": 0,
+      "undeliveredNsi": 0,
+      "undeliveredQty": 0,
+      "undeliveredTp": 0
+    },
+    "timePass": {
+      "asOfDate": "2027-01-02",
+      "daysElapsed": 2,
+      "totalDaysInMonth": 31,
+      "daysRemaining": 29,
+      "timeElapsedPct": 0.06451612903225806,
+      "targetPaceNsi": 366451.61,
+      "achievementPct": 0,
+      "combinedAchievementPct": 0,
+      "paceVariancePct": -0.06451612903225806,
+      "averageDailySalesNsi": 0,
+      "requiredDailyRunRateNsi": 195862.07
+    },
+    "brandWiseTargets": [
+      {
+        "brandName": "Twinkle Pant Diaper",
+        "targetBdt": 1984827.8912930985,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Twinkle Belt Diaper",
+        "targetBdt": 715177.2078333108,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Baby Diaper",
+        "targetBdt": 2700005.0991264093,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Twinkle Baby Feeder",
+        "targetBdt": 25940.823920141243,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Twinkle Feeder Nipple",
+        "targetBdt": 0,
+        "targetPresent": false,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Baby Feeding Solutions",
+        "targetBdt": 25940.823920141243,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Twinkle Baby Wipes Jar",
+        "targetBdt": 158090.53690964836,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Twinkle Baby Wipes Pouch",
+        "targetBdt": 0,
+        "targetPresent": false,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Baby Wipes",
+        "targetBdt": 158090.53690964836,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Freedom Intimate Wash",
+        "targetBdt": 24266.84754372887,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Twinkle Baby soap",
+        "targetBdt": 65858.91536501274,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Freedom Hair Removal Cream",
+        "targetBdt": 11129.578118245377,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Savlon Respect Adult Diaper",
+        "targetBdt": 33804.16963488694,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Angelina",
+        "targetBdt": 0,
+        "targetPresent": false,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Super Dry Sanitary Napkin",
+        "targetBdt": 0,
+        "targetPresent": false,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "ACI Fruit Sal",
+        "targetBdt": 1263.0081405690087,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Freedom Belt Panty",
+        "targetBdt": 251434.82265126283,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Freedom Popular",
+        "targetBdt": 194548.9815757889,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Freedom Wings",
+        "targetBdt": 2233657.21701431,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      },
+      {
+        "brandName": "Freedom Napkin",
+        "targetBdt": 2679641.0212413617,
+        "targetPresent": true,
+        "salesNsi": 0,
+        "salesQty": 0,
+        "salesTp": 0,
+        "undeliveredNsi": 0,
+        "undeliveredQty": 0,
+        "undeliveredTp": 0
+      }
+    ],
+    "diagnostics": {
+      "unmatchedParties": [
+        "Meena Bazar",
+        "Agora",
+        "Unimart",
+        "Apon Family Mart",
+        "Asmi Super Shop",
+        "Akij Lifecare",
+        "Lavender",
+        "Nadia Pharma",
+        "Aster Pharmacy",
+        "Bee",
+        "Genius",
+        "Seven Star Enterprise",
+        "Wholesale Club",
+        "BRS Super Shop Ltd",
+        "UNMAPPED MODERN TRADE"
+      ],
+      "missingBrandRows": [],
+      "missingBrandTargets": [
+        "Twinkle Feeder Nipple",
+        "Twinkle Baby Wipes Pouch",
+        "Angelina",
+        "Super Dry Sanitary Napkin"
+      ],
+      "missingBrandSheet": false
+    }
+  },
   "accountWiseCollection": [],
   "matchingDiagnostics": [
     {
@@ -1116,6 +1558,7 @@
   "setupSheetNames": {
     "Account Wise Tgt Vs Ach": "Account Wise Tgt Vs Ach",
     "Brand Wise": "Brand Wise",
-    "Account Wise Collection": "Account Wise Collection"
+    "Account Wise Collection": "Account Wise Collection",
+    "Brand Wise_Tushar": "Brand Wise_Tushar"
   }
 }
