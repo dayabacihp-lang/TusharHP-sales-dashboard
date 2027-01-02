@@ -12,6 +12,7 @@ import {
   Settings2,
   Tag,
   Upload,
+  UserRound,
 } from 'lucide-react';
 import type {
   DimensionBreakdownRow,
@@ -34,16 +35,18 @@ import {
 import { normalizePartyName } from './lib/columnMapper';
 import { formatPct } from './lib/formatters';
 import { OverviewTab } from './components/OverviewTab';
+import { TusharPerformanceBar } from './components/TusharPerformanceBar';
 import { PartiesTab } from './components/PartiesTab';
 import { BrandsSkusTab } from './components/BrandsSkusTab';
 import { HistoryTab } from './components/HistoryTab';
 import { TargetsMappingTab } from './components/TargetsMappingTab';
 import { UploadModal } from './components/UploadModal';
 
-type TabKey = 'overview' | 'parties' | 'brands' | 'history' | 'targets';
+type TabKey = 'overview' | 'tushar' | 'parties' | 'brands' | 'history' | 'targets';
 
 const TABS: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
   { key: 'overview', label: 'PREVIEW', icon: <LayoutDashboard className="h-4 w-4" /> },
+  { key: 'tushar', label: 'Tushar', icon: <UserRound className="h-4 w-4" /> },
   { key: 'parties', label: 'Key Accounts', icon: <Building2 className="h-4 w-4" /> },
   { key: 'brands', label: 'Brands & SKUs', icon: <Tag className="h-4 w-4" /> },
   { key: 'history', label: 'Historical (YTD & MoM)', icon: <History className="h-4 w-4" /> },
@@ -525,6 +528,13 @@ export default function App() {
     setSearch('');
   };
 
+  const updateTargets = (snapshot: TargetsSnapshot) => {
+    setTargets((current) => ({
+      ...snapshot,
+      tusharPerformance: snapshot.tusharPerformance ?? current?.tusharPerformance,
+    }));
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
@@ -732,11 +742,20 @@ export default function App() {
             metrics={metrics}
             pace={pace}
             dailyHistory={dailyHistory}
-            tusharPerformance={targets.tusharPerformance}
             salesRows={filteredSales}
             partyRows={partyRows}
             onSelectParty={(p) => setPartyFilter(p === partyFilter ? 'ALL' : p)}
           />
+        )}
+
+        {tab === 'tushar' && targets.tusharPerformance && (
+          <TusharPerformanceBar performance={targets.tusharPerformance} pace={pace} />
+        )}
+
+        {tab === 'tushar' && !targets.tusharPerformance && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+            Tushar performance data is unavailable. Run <code>npm run sync</code> to refresh snapshots.
+          </div>
         )}
 
         {tab === 'parties' && (
@@ -802,7 +821,7 @@ export default function App() {
         open={uploadOpen}
         onClose={() => setUploadOpen(false)}
         onUpdateMtd={setMtd}
-        onUpdateTargets={setTargets}
+        onUpdateTargets={updateTargets}
       />
     </div>
   );
