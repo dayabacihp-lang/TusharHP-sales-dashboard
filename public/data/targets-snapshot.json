@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T07:18:54.892Z",
+  "generatedAt": "2027-01-02T07:21:08.643Z",
   "sourceFile": "Data_Source_Updated.xlsx",
   "sheetName": "Not present",
   "isScaffoldedBaseline": false,
@@ -875,7 +875,8 @@
       }
     ],
     "diagnostics": {
-      "unmatchedParties": [
+      "unmatchedParties": [],
+      "noMtdActivityParties": [
         "Meena Bazar",
         "Agora",
         "Unimart",
