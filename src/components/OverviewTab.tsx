@@ -21,6 +21,7 @@ import type {
   DailyHistorySnapshot,
   DimensionBreakdownRow,
   SalesLineItem,
+  TusharPerformanceSnapshot,
   TimePaceContext,
 } from '../types/data';
 import {
@@ -34,11 +35,13 @@ import { PaceBar } from './PaceBar';
 import { useIsMobile } from '../lib/useIsMobile';
 import { KpiCard } from './KpiCard';
 import { BreakdownTable } from './BreakdownTable';
+import { TusharPerformanceBar } from './TusharPerformanceBar';
 
 interface OverviewTabProps {
   metrics: CollaborationMetrics;
   pace: TimePaceContext;
   dailyHistory: DailyHistorySnapshot | null;
+  tusharPerformance?: TusharPerformanceSnapshot;
   salesRows: SalesLineItem[];
   partyRows: DimensionBreakdownRow[];
   onSelectParty: (party: string) => void;
@@ -57,6 +60,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   metrics,
   pace,
   dailyHistory,
+  tusharPerformance,
   salesRows,
   partyRows,
   onSelectParty,
@@ -147,6 +151,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     <div className="space-y-5">
       {/* Hero Target Time-Pass Bar */}
       <PaceBar metrics={metrics} pace={pace} />
+      {tusharPerformance && (
+        <TusharPerformanceBar performance={tusharPerformance} pace={pace} />
+      )}
 
       {/* Row 1: Separate MTD Tracking & Combined Collaboration */}
       <div className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">

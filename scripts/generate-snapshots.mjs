@@ -290,9 +290,33 @@ function groupedBrandKeys(value) {
   return [key];
 }
 
+function getDhakaPace() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Dhaka',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const year = Number(parts.find((part) => part.type === 'year')?.value);
+  const month = Number(parts.find((part) => part.type === 'month')?.value);
+  const day = Number(parts.find((part) => part.type === 'day')?.value);
+  if (!year || !month || !day) {
+    throw new Error("Could not determine today's date in Asia/Dhaka.");
+  }
+  const totalDaysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const daysElapsed = Math.min(day, totalDaysInMonth);
+  return {
+    asOfDate: `${year}-${String(month).padStart(2, '0')}-${String(daysElapsed).padStart(2, '0')}`,
+    daysElapsed,
+    totalDaysInMonth,
+    daysRemaining: Math.max(0, totalDaysInMonth - daysElapsed),
+    timeElapsedPct: daysElapsed / totalDaysInMonth,
+  };
+}
+
 function buildSetupViews(wb, mtdSnapshot) {
   const requiredSheets = ['Account Wise Tgt Vs Ach', 'Brand Wise'];
-  const optionalSheets = ['Account Wise Collection'];
+  const optionalSheets = ['Account Wise Collection', 'Brand Wise_Tushar'];
   const sheetNames = Object.fromEntries(
     [...requiredSheets, ...optionalSheets].map((name) => [name, findSheet(wb, [name])])
   );
@@ -352,6 +376,183 @@ function buildSetupViews(wb, mtdSnapshot) {
       };
     })
     .filter(Boolean);
+
+  const tusharPartySourceRows = rowsFrom('Account Wise Tgt Vs Ach')
+    .map((row) => ({
+      partyName: String(
+        findValue(row, ['Party Name', 'Party Name/Key Account', 'Key Account', 'Account', 'Customer Name']) ?? ''
+      ).trim(),
+      partyOwner: String(findValue(row, ['Party Owner']) ?? '').trim(),
+      targetBdt: parseNumber(findValue(row, ['Target'])),
+    }))
+    .filter(
+      (row) =>
+        row.partyName &&
+        excludeTotal(row.partyName) &&
+        row.partyOwner.toLowerCase() === 'tushar'
+    );
+  const tusharPartyKeys = new Set(
+    tusharPartySourceRows.map((row) =>
+      normalizeMatchKey(normalizePartyName(row.partyName))
+    )
+  );
+  const emptyAmounts = () => ({ nsi: 0, qty: 0, tp: 0 });
+  const tusharSalesByParty = new Map();
+  const tusharUndeliveredByParty = new Map();
+  const tusharSalesByBrand = new Map();
+  const tusharUndeliveredByBrand = new Map();
+  const addAmounts = (map, key, amounts) => {
+    const current = map.get(key) ?? emptyAmounts();
+    current.nsi += amounts.nsi;
+    current.qty += amounts.qty;
+    current.tp += amounts.tp;
+    map.set(key, current);
+  };
+
+  for (const line of mtdSnapshot.sales) {
+    const partyKey = normalizeMatchKey(normalizePartyName(line.party, line.customerCode));
+    if (!tusharPartyKeys.has(partyKey)) continue;
+    addAmounts(tusharSalesByParty, partyKey, {
+      nsi: line.nsi,
+      qty: line.qty,
+      tp: line.tp,
+    });
+    addAmounts(tusharSalesByBrand, brandMatchKey(line.brand), {
+      nsi: line.nsi,
+      qty: line.qty,
+      tp: line.tp,
+    });
+  }
+  for (const line of mtdSnapshot.undelivered) {
+    const partyKey = normalizeMatchKey(normalizePartyName(line.party, line.customerCode));
+    if (!tusharPartyKeys.has(partyKey)) continue;
+    addAmounts(tusharUndeliveredByParty, partyKey, {
+      nsi: line.undeliveredNsi,
+      qty: line.undeliveredQty,
+      tp: line.undeliveredTp,
+    });
+    addAmounts(tusharUndeliveredByBrand, brandMatchKey(line.brand), {
+      nsi: line.undeliveredNsi,
+      qty: line.undeliveredQty,
+      tp: line.undeliveredTp,
+    });
+  }
+
+  const tusharParties = tusharPartySourceRows.map((row) => {
+    const key = normalizeMatchKey(normalizePartyName(row.partyName));
+    const sales = tusharSalesByParty.get(key) ?? emptyAmounts();
+    const undelivered = tusharUndeliveredByParty.get(key) ?? emptyAmounts();
+    return {
+      partyName: row.partyName,
+      targetBdt: row.targetBdt,
+      salesNsi: round2(sales.nsi),
+      salesQty: round2(sales.qty),
+      salesTp: round2(sales.tp),
+      undeliveredNsi: round2(undelivered.nsi),
+      undeliveredQty: round2(undelivered.qty),
+      undeliveredTp: round2(undelivered.tp),
+      matched: tusharSalesByParty.has(key) || tusharUndeliveredByParty.has(key),
+    };
+  });
+  const sumTushar = (key) =>
+    tusharParties.reduce((total, row) => total + row[key], 0);
+  const tusharTotals = {
+    targetNsi: round2(sumTushar('targetBdt')),
+    salesNsi: round2(sumTushar('salesNsi')),
+    salesQty: round2(sumTushar('salesQty')),
+    salesTp: round2(sumTushar('salesTp')),
+    undeliveredNsi: round2(sumTushar('undeliveredNsi')),
+    undeliveredQty: round2(sumTushar('undeliveredQty')),
+    undeliveredTp: round2(sumTushar('undeliveredTp')),
+  };
+  const pace = getDhakaPace();
+  const combinedNsi = tusharTotals.salesNsi + tusharTotals.undeliveredNsi;
+  const achievementPct =
+    tusharTotals.targetNsi > 0 ? tusharTotals.salesNsi / tusharTotals.targetNsi : null;
+  const combinedAchievementPct =
+    tusharTotals.targetNsi > 0 ? combinedNsi / tusharTotals.targetNsi : null;
+  const tusharBrandRows = rowsFrom('Brand Wise_Tushar')
+    .map((row) => {
+      const brandName = String(findValue(row, ['Brand Name', 'BrandName', 'Brand']) ?? '').trim();
+      if (!brandName || !excludeTotal(brandName)) return null;
+      const targetRaw = findValue(row, ['Target']);
+      const brandKeys = groupedBrandKeys(brandName);
+      const sales = brandKeys.reduce((total, key) => {
+        const amounts = tusharSalesByBrand.get(key);
+        return {
+          nsi: total.nsi + (amounts?.nsi ?? 0),
+          qty: total.qty + (amounts?.qty ?? 0),
+          tp: total.tp + (amounts?.tp ?? 0),
+        };
+      }, emptyAmounts());
+      const undelivered = brandKeys.reduce((total, key) => {
+        const amounts = tusharUndeliveredByBrand.get(key);
+        return {
+          nsi: total.nsi + (amounts?.nsi ?? 0),
+          qty: total.qty + (amounts?.qty ?? 0),
+          tp: total.tp + (amounts?.tp ?? 0),
+        };
+      }, emptyAmounts());
+      return {
+        brandName,
+        targetBdt: parseNumber(targetRaw),
+        targetPresent: targetRaw != null && String(targetRaw).trim() !== '',
+        salesNsi: round2(sales.nsi),
+        salesQty: round2(sales.qty),
+        salesTp: round2(sales.tp),
+        undeliveredNsi: round2(undelivered.nsi),
+        undeliveredQty: round2(undelivered.qty),
+        undeliveredTp: round2(undelivered.tp),
+      };
+    })
+    .filter(Boolean);
+  const coveredTusharBrandKeys = new Set(
+    tusharBrandRows.flatMap((row) => groupedBrandKeys(row.brandName))
+  );
+  const missingBrandRows = [
+    ...new Set([
+      ...tusharSalesByBrand.keys(),
+      ...tusharUndeliveredByBrand.keys(),
+    ]),
+  ]
+    .filter((key) => key && !coveredTusharBrandKeys.has(key))
+    .sort();
+  const hasMtdActivity = mtdSnapshot.sales.length > 0 || mtdSnapshot.undelivered.length > 0;
+  const tusharPerformance = {
+    owner: 'Tushar',
+    assignedPartyCount: tusharParties.length,
+    parties: tusharParties,
+    totals: tusharTotals,
+    timePass: {
+      ...pace,
+      targetPaceNsi: round2(tusharTotals.targetNsi * pace.timeElapsedPct),
+      achievementPct,
+      combinedAchievementPct,
+      paceVariancePct:
+        combinedAchievementPct === null
+          ? null
+          : combinedAchievementPct - pace.timeElapsedPct,
+      averageDailySalesNsi: round2(tusharTotals.salesNsi / pace.daysElapsed),
+      requiredDailyRunRateNsi:
+        pace.daysRemaining > 0
+          ? round2(Math.max(0, tusharTotals.targetNsi - combinedNsi) / pace.daysRemaining)
+          : round2(Math.max(0, tusharTotals.targetNsi - combinedNsi)),
+    },
+    brandWiseTargets: tusharBrandRows,
+    diagnostics: {
+      unmatchedParties: tusharParties
+        .filter((row) => !row.matched && hasMtdActivity)
+        .map((row) => row.partyName),
+      noMtdActivityParties: hasMtdActivity
+        ? []
+        : tusharParties.map((row) => row.partyName),
+      missingBrandRows,
+      missingBrandTargets: tusharBrandRows
+        .filter((row) => !row.targetPresent)
+        .map((row) => row.brandName),
+      missingBrandSheet: !sheetNames['Brand Wise_Tushar'],
+    },
+  };
 
   const salesByBrand = new Map();
   for (const line of mtdSnapshot.sales) {
@@ -445,6 +646,7 @@ function buildSetupViews(wb, mtdSnapshot) {
       accountWiseTargets.reduce((total, row) => total + row.targetBdt, 0)
     ),
     brandWiseTargets,
+    tusharPerformance,
     accountWiseCollection,
     matchingDiagnostics,
     setupSheetNames: Object.fromEntries(

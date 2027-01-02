@@ -50,6 +50,12 @@ if (
   !Array.isArray(targets.targets) ||
   !Array.isArray(targets.accountWiseTargets) ||
   !Array.isArray(targets.brandWiseTargets) ||
+  !targets.tusharPerformance ||
+  !Array.isArray(targets.tusharPerformance.parties) ||
+  !Array.isArray(targets.tusharPerformance.brandWiseTargets) ||
+  !Array.isArray(targets.tusharPerformance.diagnostics?.unmatchedParties) ||
+  !Array.isArray(targets.tusharPerformance.diagnostics?.noMtdActivityParties) ||
+  !Array.isArray(targets.tusharPerformance.diagnostics?.missingBrandRows) ||
   !Array.isArray(targets.accountWiseCollection) ||
   !Array.isArray(targets.matchingDiagnostics)
 ) {
@@ -74,6 +80,28 @@ const accountDiagnosticNames = new Set(
 );
 if (targets.accountWiseTargets.some((row) => !accountDiagnosticNames.has(row.partyName))) {
   throw new Error('An Account Wise Tgt Vs Ach account is missing from matching/gap diagnostics.');
+}
+if (
+  targets.tusharPerformance.assignedPartyCount !== targets.tusharPerformance.parties.length ||
+  Object.values(targets.tusharPerformance.totals).some(
+    (value) => typeof value !== 'number' || !Number.isFinite(value)
+  ) ||
+  targets.tusharPerformance.parties.some(
+    (row) =>
+      typeof row.partyName !== 'string' ||
+      !row.partyName.trim() ||
+      typeof row.targetBdt !== 'number' ||
+      !Number.isFinite(row.targetBdt)
+  ) ||
+  targets.tusharPerformance.brandWiseTargets.some(
+    (row) =>
+      typeof row.brandName !== 'string' ||
+      !row.brandName.trim() ||
+      typeof row.targetBdt !== 'number' ||
+      !Number.isFinite(row.targetBdt)
+  )
+) {
+  throw new Error('Tushar performance targets or assignment diagnostics are invalid.');
 }
 const accountWiseTargetTotalBdt = targets.accountWiseTargets.reduce(
   (total, row) => total + Number(row.targetBdt),

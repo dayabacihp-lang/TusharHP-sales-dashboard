@@ -732,6 +732,7 @@ export default function App() {
             metrics={metrics}
             pace={pace}
             dailyHistory={dailyHistory}
+            tusharPerformance={targets.tusharPerformance}
             salesRows={filteredSales}
             partyRows={partyRows}
             onSelectParty={(p) => setPartyFilter(p === partyFilter ? 'ALL' : p)}

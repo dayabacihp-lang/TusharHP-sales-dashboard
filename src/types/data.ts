@@ -128,9 +128,70 @@ export interface TargetsSnapshot {
   accountWiseTargets: AccountWiseTargetViewRow[];
   accountWiseTargetTotalBdt: number;
   brandWiseTargets: BrandWiseTargetViewRow[];
+  tusharPerformance?: TusharPerformanceSnapshot;
   accountWiseCollection: AccountCollectionRow[];
   matchingDiagnostics: TargetMatchingDiagnostic[];
   setupSheetNames: Record<string, string>;
+}
+
+export interface TusharPerformanceSnapshot {
+  owner: string;
+  assignedPartyCount: number;
+  parties: TusharPartyPerformanceRow[];
+  totals: {
+    targetNsi: number;
+    salesNsi: number;
+    salesQty: number;
+    salesTp: number;
+    undeliveredNsi: number;
+    undeliveredQty: number;
+    undeliveredTp: number;
+  };
+  timePass: {
+    asOfDate: string;
+    daysElapsed: number;
+    totalDaysInMonth: number;
+    daysRemaining: number;
+    timeElapsedPct: number;
+    targetPaceNsi: number;
+    achievementPct: number | null;
+    combinedAchievementPct: number | null;
+    paceVariancePct: number | null;
+    averageDailySalesNsi: number;
+    requiredDailyRunRateNsi: number;
+  };
+  brandWiseTargets: TusharBrandPerformanceRow[];
+  diagnostics: {
+    unmatchedParties: string[];
+    noMtdActivityParties: string[];
+    missingBrandRows: string[];
+    missingBrandTargets: string[];
+    missingBrandSheet: boolean;
+  };
+}
+
+export interface TusharPartyPerformanceRow {
+  partyName: string;
+  targetBdt: number;
+  salesNsi: number;
+  salesQty: number;
+  salesTp: number;
+  undeliveredNsi: number;
+  undeliveredQty: number;
+  undeliveredTp: number;
+  matched: boolean;
+}
+
+export interface TusharBrandPerformanceRow {
+  brandName: string;
+  targetBdt: number;
+  targetPresent: boolean;
+  salesNsi: number;
+  salesQty: number;
+  salesTp: number;
+  undeliveredNsi: number;
+  undeliveredQty: number;
+  undeliveredTp: number;
 }
 
 export interface AccountWiseTargetViewRow {
