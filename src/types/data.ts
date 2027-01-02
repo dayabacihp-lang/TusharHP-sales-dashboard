@@ -184,6 +184,7 @@ export interface TusharPartyPerformanceRow {
 
 export interface TusharBrandPerformanceRow {
   brandName: string;
+  rowType: 'brand' | 'subtotal' | 'grand_total';
   targetBdt: number;
   targetPresent: boolean;
   salesNsi: number;
@@ -192,6 +193,8 @@ export interface TusharBrandPerformanceRow {
   undeliveredNsi: number;
   undeliveredQty: number;
   undeliveredTp: number;
+  combinedNsi: number;
+  achievementPct: number | null;
 }
 
 export interface AccountWiseTargetViewRow {

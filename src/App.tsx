@@ -35,6 +35,7 @@ import {
 import { normalizePartyName } from './lib/columnMapper';
 import { formatPct } from './lib/formatters';
 import { OverviewTab } from './components/OverviewTab';
+import { TusharBrandWiseDropdown } from './components/TusharBrandWiseDropdown';
 import { PartiesTab } from './components/PartiesTab';
 import { BrandsSkusTab } from './components/BrandsSkusTab';
 import { HistoryTab } from './components/HistoryTab';
@@ -879,16 +880,21 @@ export default function App() {
         )}
 
         {tab === 'tushar' && targets.tusharPerformance && (
-          <OverviewTab
-            metrics={tusharMetrics}
-            pace={pace}
-            dailyHistory={tusharDailyHistory}
-            salesRows={tusharSales}
-            partyRows={tusharPartyRows}
-            onSelectParty={(party) =>
-              setPartyFilter(party === partyFilter ? 'ALL' : party)
-            }
-          />
+          <div className="space-y-5">
+            <OverviewTab
+              metrics={tusharMetrics}
+              pace={pace}
+              dailyHistory={tusharDailyHistory}
+              salesRows={tusharSales}
+              partyRows={tusharPartyRows}
+              onSelectParty={(party) =>
+                setPartyFilter(party === partyFilter ? 'ALL' : party)
+              }
+            />
+            <TusharBrandWiseDropdown
+              rows={targets.tusharPerformance.brandWiseTargets}
+            />
+          </div>
         )}
 
         {tab === 'tushar' && !targets.tusharPerformance && (

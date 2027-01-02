@@ -474,9 +474,17 @@ function buildSetupViews(wb, mtdSnapshot) {
   const tusharBrandRows = rowsFrom('Brand Wise_Tushar')
     .map((row) => {
       const brandName = String(findValue(row, ['Brand Name', 'BrandName', 'Brand']) ?? '').trim();
-      if (!brandName || !excludeTotal(brandName)) return null;
+      if (!brandName) return null;
       const targetRaw = findValue(row, ['Target']);
-      const brandKeys = groupedBrandKeys(brandName);
+      const rowType = /^(grand\s*total|total)$/i.test(brandName)
+        ? 'grand_total'
+        : Object.prototype.hasOwnProperty.call(BRAND_GROUP_MEMBERS, brandMatchKey(brandName))
+          ? 'subtotal'
+          : 'brand';
+      const brandKeys =
+        rowType === 'grand_total'
+          ? [...new Set([...tusharSalesByBrand.keys(), ...tusharUndeliveredByBrand.keys()])]
+          : groupedBrandKeys(brandName);
       const sales = brandKeys.reduce((total, key) => {
         const amounts = tusharSalesByBrand.get(key);
         return {
@@ -493,9 +501,12 @@ function buildSetupViews(wb, mtdSnapshot) {
           tp: total.tp + (amounts?.tp ?? 0),
         };
       }, emptyAmounts());
+      const targetBdt = parseNumber(targetRaw);
+      const combinedNsi = round2(sales.nsi + undelivered.nsi);
       return {
         brandName,
-        targetBdt: parseNumber(targetRaw),
+        rowType,
+        targetBdt,
         targetPresent: targetRaw != null && String(targetRaw).trim() !== '',
         salesNsi: round2(sales.nsi),
         salesQty: round2(sales.qty),
@@ -503,11 +514,15 @@ function buildSetupViews(wb, mtdSnapshot) {
         undeliveredNsi: round2(undelivered.nsi),
         undeliveredQty: round2(undelivered.qty),
         undeliveredTp: round2(undelivered.tp),
+        combinedNsi,
+        achievementPct: targetBdt > 0 ? combinedNsi / targetBdt : null,
       };
     })
     .filter(Boolean);
   const coveredTusharBrandKeys = new Set(
-    tusharBrandRows.flatMap((row) => groupedBrandKeys(row.brandName))
+    tusharBrandRows
+      .filter((row) => row.rowType !== 'grand_total')
+      .flatMap((row) => groupedBrandKeys(row.brandName))
   );
   const missingBrandRows = [
     ...new Set([
@@ -548,7 +563,7 @@ function buildSetupViews(wb, mtdSnapshot) {
         : tusharParties.map((row) => row.partyName),
       missingBrandRows,
       missingBrandTargets: tusharBrandRows
-        .filter((row) => !row.targetPresent)
+        .filter((row) => row.rowType !== 'grand_total' && !row.targetPresent)
         .map((row) => row.brandName),
       missingBrandSheet: !sheetNames['Brand Wise_Tushar'],
     },
