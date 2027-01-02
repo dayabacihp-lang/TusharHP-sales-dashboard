@@ -215,7 +215,15 @@ run('git', ['add', 'public/data']);
 try {
   run('git', ['diff', '--cached', '--quiet', '--', 'public/data']);
 } catch {
-  run('git', ['commit', '-m', `Data as of ${today}`, '--', 'public/data']);
+  run('git', [
+    'commit',
+    '-m',
+    `Data as of ${today}`,
+    '-m',
+    'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>',
+    '--',
+    'public/data',
+  ]);
 }
 run('git', ['push']);
 console.log(`Pushed. Data as of ${today}; the Cloudflare link will update in 1-2 minutes.`);

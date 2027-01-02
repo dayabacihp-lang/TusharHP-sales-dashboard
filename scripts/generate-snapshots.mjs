@@ -252,6 +252,14 @@ function walkXlsxFiles(dir) {
   return out.sort();
 }
 
+function inferYearMonthFromFileName(fileName) {
+  const tokens = path.basename(fileName).toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(/\s+/);
+  const year = tokens.find((token) => /^20\d{2}$/.test(token));
+  const month = tokens.find((token) => MONTH_NAME_MAP[token]);
+  if (!year || !month) return null;
+  return `${year}-${String(MONTH_NAME_MAP[month]).padStart(2, '0')}`;
+}
+
 function round2(n) {
   return Math.round(n * 100) / 100;
 }
@@ -572,6 +580,7 @@ function processHistory() {
 
   for (const filePath of files) {
     const baseName = path.basename(filePath);
+    const fileYearMonth = inferYearMonthFromFileName(baseName);
     const wb = readWorkbookSafe(filePath);
     const sheetName =
       findSheet(wb, ['Primary Sales Details', 'Master', 'Sales Details', 'Sales']) ?? wb.SheetNames[0];
@@ -583,6 +592,7 @@ function processHistory() {
       const isoDate = map.date ? parseFlexibleDate(r[map.date]) : null;
       let yearMonth = map.yearMonth ? normalizeMonthString(r[map.yearMonth]) : null;
       if ((!yearMonth || yearMonth === 'ALL') && isoDate) yearMonth = isoDate.slice(0, 7);
+      if ((!yearMonth || yearMonth === 'ALL') && fileYearMonth) yearMonth = fileYearMonth;
       if (!yearMonth || !/^\d{4}-\d{2}$/.test(yearMonth)) continue;
 
       const day = isoDate ? Number(isoDate.slice(8, 10)) : 1;

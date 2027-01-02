@@ -78,7 +78,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
             Historical Performance & MoM Growth ({filterSummary})
           </h2>
           <p className="text-xs text-slate-500">
-            Aggregated across <code className="rounded bg-slate-200/70 px-1">Sales Data_July&apos;2025 to Nov&apos;2026/</code> ({closedMonths.length} closed months) + current MTD*
+            Aggregated across <code className="rounded bg-slate-200/70 px-1">Sales Data_July&apos;2025 to Dec&apos;2026/</code> ({closedMonths.length} closed months) + current MTD*
           </p>
         </div>
         <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
